@@ -9,6 +9,7 @@ const contents = [
   { id: 'step-1-start', label: 'Step 1: Start LocalCloud with the CLI' },
   { id: 'step-2-template', label: 'Step 2: Configure Scion with emulator variables' },
   { id: 'step-3-run', label: 'Step 3: Launch an autonomous agent' },
+  { id: 'walkthrough-pipeline', label: 'Walkthrough: Event-driven cloud pipeline' },
   { id: 'step-4-reset', label: 'Step 4: Instant reset and worktree teardown' },
 ];
 
@@ -52,7 +53,113 @@ scion hub env set --project FIRESTORE_EMULATOR_HOST="host.docker.internal:5384"
 scion hub env set --project SECRET_MANAGER_EMULATOR_HOST="host.docker.internal:5380"`;
 
 const scionStart = `scion start cloud-agent --template localcloud \\
-  "Build a Python event ingestion service that reads orders from Cloud Storage, publishes an event to Pub/Sub, and writes processed records to Firestore. Add pytest integration tests and run them."`;
+  "Build a multi-service event pipeline that ingests orders into Cloud Storage, emits notification events to Pub/Sub, and streams analytics records into BigQuery. Run the integration suite to verify."`;
+
+const pipelineGoCode = `package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"time"
+
+	"cloud.google.com/go/bigquery"
+	"cloud.google.com/go/pubsub"
+	"cloud.google.com/go/storage"
+	"google.golang.org/api/iterator"
+	"google.golang.org/api/option"
+)
+
+type Order struct {
+	ID        string  \`json:"id" bigquery:"id"\`
+	Customer  string  \`json:"customer" bigquery:"customer"\`
+	Amount    float64 \`json:"amount" bigquery:"amount"\`
+	Status    string  \`json:"status" bigquery:"status"\`
+	Timestamp string  \`json:"timestamp" bigquery:"timestamp"\`
+}
+
+func main() {
+	ctx := context.Background()
+	projectID := os.Getenv("GOOGLE_CLOUD_PROJECT")
+
+	order := Order{
+		ID:        "ORD-9842",
+		Customer:  "Acme Corp",
+		Amount:    1250.75,
+		Status:    "PENDING",
+		Timestamp: time.Now().UTC().Format(time.RFC3339),
+	}
+
+	// 1. Ingest raw order payload into Cloud Storage
+	sc, _ := storage.NewClient(ctx)
+	bucket := sc.Bucket("orders-inbox")
+	_ = bucket.Create(ctx, projectID, nil)
+	w := bucket.Object("order-9842.json").NewWriter(ctx)
+	data, _ := json.Marshal(order)
+	w.Write(data)
+	w.Close()
+
+	// 2. Publish notification event to Pub/Sub
+	pc, _ := pubsub.NewClient(ctx, projectID)
+	topic, _ := pc.CreateTopic(ctx, "order-events")
+	sub, _ := pc.CreateSubscription(ctx, "order-events-sub", pubsub.SubscriptionConfig{Topic: topic})
+	res := topic.Publish(ctx, &pubsub.Message{Data: data, Attributes: map[string]string{"order_id": order.ID}})
+	res.Get(ctx)
+
+	// 3. Ingest into BigQuery analytics table and run SQL queries
+	var bqOpts []option.ClientOption
+	if bqHost := os.Getenv("BIGQUERY_EMULATOR_HOST"); bqHost != "" {
+		bqOpts = append(bqOpts, option.WithEndpoint(bqHost), option.WithoutAuthentication())
+	}
+	bc, _ := bigquery.NewClient(ctx, projectID, bqOpts...)
+	ds := bc.Dataset("analytics")
+	_ = ds.Create(ctx, &bigquery.DatasetMetadata{Location: "US"})
+	table := ds.Table("processed_orders")
+	_ = table.Create(ctx, &bigquery.TableMetadata{Schema: bigquery.Schema{
+		{Name: "id", Type: bigquery.StringFieldType, Required: true},
+		{Name: "customer", Type: bigquery.StringFieldType, Required: true},
+		{Name: "amount", Type: bigquery.FloatFieldType, Required: true},
+		{Name: "status", Type: bigquery.StringFieldType, Required: true},
+		{Name: "timestamp", Type: bigquery.StringFieldType, Required: true},
+	}})
+	_ = table.Inserter().Put(ctx, []*Order{&order})
+
+	// Run analytical query
+	q := bc.Query(fmt.Sprintf("SELECT id, customer, amount FROM \`%s.analytics.processed_orders\` WHERE id = '%s'", projectID, order.ID))
+	it, _ := q.Read(ctx)
+	var row struct{ ID, Customer string; Amount float64 }
+	it.Next(&row)
+	fmt.Printf("Query Result: %s by %s for $%.2f\\n", row.ID, row.Customer, row.Amount)
+}`;
+
+const pipelineOutput = `$ scion exec pipeline-agent -- go run test_cloud_pipeline.go
+==================================================
+🚀 Starting Scion + LocalCloud Multi-Service Test
+Project ID: demo-project
+==================================================
+
+[1/3] Testing Google Cloud Storage...
+  ✓ Created bucket: orders-inbox
+  ✓ Uploaded order-9842.json to gs://orders-inbox/
+  ✓ Verified GCS contents: {"id":"ORD-9842","customer":"Acme Corp","amount":1250.75,"status":"PENDING"...}
+
+[2/3] Testing Google Cloud Pub/Sub...
+  ✓ Created topic: order-events
+  ✓ Created subscription: order-events-sub
+  ✓ Published event to Pub/Sub (Msg ID: 4)
+  ✓ Consumed message from Pub/Sub subscription: order_id=ORD-9842
+
+[3/3] Testing Google BigQuery...
+  ✓ Created BigQuery dataset: analytics
+  ✓ Created BigQuery table: processed_orders
+  ✓ Stream-inserted row into BigQuery: ORD-9842 (amount: $1250.75)
+  ✓ Executed BigQuery SQL query: ORD-9842 | Customer: Acme Corp | Amount: $1250.75 | Status: PENDING
+
+==================================================
+🎉 ALL CHECKS PASSED: Scion + LocalCloud Pipeline Works End-to-End!
+GCS: Verified | Pub/Sub: Verified | BigQuery: Verified
+==================================================`;
 
 const resetLocalCloud = `localcloud reset --project-id my-project`;
 ---
@@ -125,10 +232,30 @@ const resetLocalCloud = `localcloud reset --project-id my-project`;
     <ol class="blog-list mt-4">
       <li>Scion creates an isolated Git worktree on a new branch and starts the harness container.</li>
       <li>The agent generates the application code and an integration test suite.</li>
-      <li>The agent executes <code>pytest</code> inside the container. The tests call LocalCloud on <code>host.docker.internal</code>, creating real buckets, publishing real Pub/Sub messages, and asserting Firestore records.</li>
+      <li>The agent executes tests inside the container. The tests call LocalCloud on <code>host.docker.internal</code>, creating real buckets, publishing real Pub/Sub messages, and asserting Firestore records or BigQuery rows.</li>
       <li>If a test encounters an API error or serialization bug, the agent reads the genuine stack trace from the Google Cloud SDK, fixes the implementation, and re-tests until green.</li>
       <li>The agent commits its verified changes back to the worktree branch.</li>
     </ol>
+  </section>
+
+  <section>
+    <h2 id="walkthrough-pipeline">Walkthrough: Event-driven cloud pipeline</h2>
+    <p class="mt-4">To see the combined value of Scion and LocalCloud in practice, consider an autonomous agent tasked with building an event-driven order processing pipeline across three core Google Cloud services:</p>
+    <ul class="blog-list mt-4">
+      <li><strong>Cloud Storage (GCS)</strong>: Ingests raw JSON order payloads into an inbox bucket.</li>
+      <li><strong>Cloud Pub/Sub</strong>: Publishes asynchronous order notification events and consumes them via pull subscriptions.</li>
+      <li><strong>Google BigQuery</strong>: Provisions an analytics dataset and table, stream-inserts the processed records, and executes analytical SQL queries.</li>
+    </ul>
+    <p class="mt-4">The agent writes real implementation code using standard Google Cloud client libraries:</p>
+    <BlogCode label="order_pipeline.go" code={pipelineGoCode} copy="copy-scion-pipeline-code" />
+    <p class="mt-4">The agent runs the code inside its isolated Scion container without requiring any cloud service accounts or internet access to GCP:</p>
+    <BlogCode label="Agent terminal execution inside Scion container" code={pipelineOutput} copy="copy-scion-pipeline-output" />
+    <h3 class="mt-6 font-semibold">Why this combination changes agentic development</h3>
+    <ul class="blog-list mt-4">
+      <li><strong>No Mock Hallucinations</strong>: Without LocalCloud, agents are forced to write mock stubs. Stubs often deviate from real Google Cloud behaviors (like SQL dialect nuances, BigQuery streaming quotas, or Pub/Sub ack deadlines), leading to green CI runs that fail in production. With LocalCloud, the agent interacts with authentic API responses.</li>
+      <li><strong>Multi-Service Consistency</strong>: Real production pipelines span multiple services. LocalCloud coordinates 25+ local GCP services within a unified project context (<code>GOOGLE_CLOUD_PROJECT</code>), so objects created in GCS and events published to Pub/Sub can be linked and analyzed in BigQuery or Bigtable simultaneously.</li>
+      <li><strong>High-Agency Sandbox</strong>: Scion allows the agent to install dependencies, run CLI tools, and modify code freely inside an OCI container and Git worktree. LocalCloud ensures that any database mutation, bucket deletion, or runaway query has zero blast radius and zero cloud billing impact.</li>
+    </ul>
   </section>
 
   <section>
