@@ -1,5 +1,6 @@
 {
   "the-2ms-inner-loop": { "publishedAt": "2026-11-12", "minutes": 3, "topic": "Developer productivity" },
+  "scion-three-layer-isolation-localcloud": { "publishedAt": "2026-11-23", "minutes": 5, "topic": "AI coding agents" },
   "step-through-breakpoints-gcp": { "publishedAt": "2026-11-12", "minutes": 4, "topic": "Developer productivity" },
   "reproduce-gcp-incidents-locally": { "publishedAt": "2026-11-12", "minutes": 4, "topic": "Developer productivity" },
   "tdd-google-cloud-watch-mode": { "publishedAt": "2026-11-12", "minutes": 4, "topic": "Developer productivity" },

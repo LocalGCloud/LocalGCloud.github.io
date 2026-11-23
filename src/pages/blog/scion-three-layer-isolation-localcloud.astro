@@ -1,0 +1,141 @@
+---
+import BlogArticle from '../../components/BlogArticle.astro';
+import BlogCode from '../../components/BlogCode.astro';
+
+const contents = [
+  { id: 'three-layers', label: 'The three layers of agent isolation' },
+  { id: 'cloud-gap', label: 'Why cloud coding breaks two-layer isolation' },
+  { id: 'architecture', label: 'How Scion and LocalCloud connect' },
+  { id: 'step-1-start', label: 'Step 1: Start LocalCloud with the CLI' },
+  { id: 'step-2-template', label: 'Step 2: Configure Scion with emulator variables' },
+  { id: 'step-3-run', label: 'Step 3: Launch an autonomous agent' },
+  { id: 'step-4-reset', label: 'Step 4: Instant reset and worktree teardown' },
+];
+
+const startLocalCloud = `localcloud start --project-id my-project`;
+
+const scionInit = `cd my-project
+scion init`;
+
+const scionTemplate = `schema_version: "1"
+default_harness_config: antigravity  # or claude, codex, gemini
+
+agent_instructions: |
+  You are an autonomous cloud software engineer.
+  You have access to a local Google Cloud sandbox via LocalCloud.
+  All Google Cloud client libraries are pre-wired to local emulators:
+  - GCS: $STORAGE_EMULATOR_HOST
+  - Pub/Sub: $PUBSUB_EMULATOR_HOST
+  - BigQuery: $BIGQUERY_EMULATOR_HOST
+  - Firestore: $FIRESTORE_EMULATOR_HOST
+  - Secret Manager: $SECRET_MANAGER_EMULATOR_HOST
+  - Cloud Spanner: $SPANNER_EMULATOR_HOST
+
+  Write real code and execute integration tests (pytest, go test, npm test)
+  directly against these local endpoints before declaring tasks complete.
+  No cloud credentials or service accounts are needed.
+
+env:
+  GOOGLE_CLOUD_PROJECT: "my-project"
+  STORAGE_EMULATOR_HOST: "http://host.docker.internal:5382"
+  PUBSUB_EMULATOR_HOST: "host.docker.internal:5383"
+  BIGQUERY_EMULATOR_HOST: "http://host.docker.internal:5388"
+  FIRESTORE_EMULATOR_HOST: "host.docker.internal:5384"
+  SECRET_MANAGER_EMULATOR_HOST: "host.docker.internal:5380"
+  SPANNER_EMULATOR_HOST: "host.docker.internal:5386"`;
+
+const scionEnvProject = `scion hub env set --project GOOGLE_CLOUD_PROJECT="my-project"
+scion hub env set --project STORAGE_EMULATOR_HOST="http://host.docker.internal:5382"
+scion hub env set --project PUBSUB_EMULATOR_HOST="host.docker.internal:5383"
+scion hub env set --project BIGQUERY_EMULATOR_HOST="http://host.docker.internal:5388"
+scion hub env set --project FIRESTORE_EMULATOR_HOST="host.docker.internal:5384"
+scion hub env set --project SECRET_MANAGER_EMULATOR_HOST="host.docker.internal:5380"`;
+
+const scionStart = `scion start cloud-agent --template localcloud \\
+  "Build a Python event ingestion service that reads orders from Cloud Storage, publishes an event to Pub/Sub, and writes processed records to Firestore. Add pytest integration tests and run them."`;
+
+const resetLocalCloud = `localcloud reset --project-id my-project`;
+---
+
+<BlogArticle
+  slug="scion-three-layer-isolation-localcloud"
+  kind="Guide"
+  deck="Scion provides dedicated Git worktrees and isolated containers so AI agents can execute with high agency. Pairing Scion with LocalCloud delivers the missing third layer: a zero-cost local Google Cloud sandbox for true yolo development without cloud credentials, blast radius, or bill shock."
+  primary={{ href: '/docs/#install-the-cli', label: 'Install LocalCloud CLI' }}
+  secondary={{ href: '/blog/why-ai-agents-need-local-cloud/', label: 'Why agents need local cloud' }}
+  {contents}
+  next={{ posts: ['why-ai-agents-need-local-cloud', 'localcloud-mcp-agent-cloud'], doc: { href: '/docs/mcp/', label: 'MCP client setup guide' } }}
+>
+  <section>
+    <h2 id="three-layers">The three layers of agent isolation</h2>
+    <p class="mt-4"><a href="https://github.com/GoogleCloudPlatform/scion" target="_blank" rel="noopener noreferrer">Scion</a> is Google Cloud Platform's open-source multi-agent orchestration hypervisor. Its foundational philosophy is <strong>isolation over constraints</strong>: rather than neutering coding agents through defensive system prompts, Scion gives them full agency to run shell commands, edit files, and build software while isolating them at the infrastructure layer.</p>
+    <p class="mt-4">Production-grade autonomous development requires isolation across three distinct boundaries:</p>
+    <table class="blog-compare mt-5">
+      <thead><tr><th scope="col">Boundary</th><th scope="col">Provided By</th><th scope="col">What It Protects</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Filesystem Layer</th><td>Scion Git Worktrees</td><td>Prevents agents from clobbering each other's branches or dirtying working checkouts.</td></tr>
+        <tr><th scope="row">Process & OS Layer</th><td>Scion OCI Containers</td><td>Prevents agents from altering the developer's laptop, installing unverified host packages, or leaking environment state.</td></tr>
+        <tr><th scope="row">Cloud Infrastructure Layer</th><td><strong>LocalCloud</strong></td><td>Provides a complete local Google Cloud sandbox so agents can create buckets, emit Pub/Sub messages, and query BigQuery without cloud credentials or costs.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="cloud-gap">Why cloud coding breaks two-layer isolation</h2>
+    <p class="mt-4">When a developer asks a Scion agent to build or test a Google Cloud application (using Cloud Storage, Firestore, Pub/Sub, BigQuery, Cloud SQL, Secret Manager, or Spanner), two-layer isolation hits an immediate impasse:</p>
+    <ul class="blog-list mt-4">
+      <li><strong>No Cloud Access (Coding Blind)</strong>: Without a reachable Google Cloud environment, the agent cannot execute integration tests or verify schema migrations. It can only write mocked unit tests where the agent invents both the code and the mock. The PR arrives green, but fails the moment it meets real GCP APIs.</li>
+      <li><strong>Live Cloud Credentials (The Blast-Radius Risk)</strong>: If the user provides real GCP service account keys, high-agency agents running in autonomous loops risk deleting shared staging tables, dropping buckets, hitting API rate limits, or incurring unexpected cloud bills.</li>
+    </ul>
+    <p class="mt-4">LocalCloud solves this dilemma by adding the third layer: an all-in-one local Google Cloud environment that responds identically to authentic Google Cloud APIs while running entirely on localhost.</p>
+  </section>
+
+  <section>
+    <h2 id="architecture">How Scion and LocalCloud connect</h2>
+    <p class="mt-4">Scion agent containers run inside Docker or Podman. LocalCloud runs on the same machine managed by the <code>localcloud</code> CLI. Standard Google Cloud client libraries automatically discover emulators when standard environment variables point to the host gateway:</p>
+    <ul class="blog-list mt-4">
+      <li><strong>Networking</strong>: Inside Scion's Docker container, the host machine is reachable via <code>host.docker.internal</code> (on macOS, Windows, and modern Linux Docker).</li>
+      <li><strong>Standard SDK Support</strong>: Google Cloud client SDKs in Python, Go, Node.js, and Java inspect environment variables such as <code>STORAGE_EMULATOR_HOST</code> and <code>PUBSUB_EMULATOR_HOST</code>. When present, the SDK bypasses Google OAuth and routes requests directly to LocalCloud with anonymous credentials.</li>
+      <li><strong>Zero Upstream Modifications</strong>: You do not need to modify Scion's source code or wait for upstream PRs. This integration uses Scion's standard template and environment mechanisms.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="step-1-start">Step 1: Start LocalCloud with the CLI</h2>
+    <p class="mt-4">Use the <code>localcloud</code> CLI to start the runtime and initialize your development project:</p>
+    <BlogCode label="Start LocalCloud for your project" code={startLocalCloud} copy="copy-scion-localcloud-start" />
+    <p class="mt-4">This boots the LocalCloud container exposing all 25+ local Google Cloud services (GCS, Pub/Sub, BigQuery, Firestore, Cloud SQL, Secret Manager, Spanner, etc.) on ports <code>5380-5406</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="step-2-template">Step 2: Configure Scion with emulator variables</h2>
+    <p class="mt-4">Next, initialize your Scion project if you haven't already:</p>
+    <BlogCode label="Initialize Scion in your repository" code={scionInit} copy="copy-scion-init" />
+    <p class="mt-4">To wire the agent's container to LocalCloud, create an agent template in <code>.scion/templates/localcloud/scion-agent.yaml</code>:</p>
+    <BlogCode label=".scion/templates/localcloud/scion-agent.yaml" code={scionTemplate} copy="copy-scion-template" />
+    <p class="mt-4">Alternatively, if you want all agents in the project to automatically receive LocalCloud endpoints without specifying <code>--template</code>, configure project-wide environment variables using Scion's hub command:</p>
+    <BlogCode label="Configure project-wide environment variables" code={scionEnvProject} copy="copy-scion-hub-env" />
+  </section>
+
+  <section>
+    <h2 id="step-3-run">Step 3: Launch an autonomous agent</h2>
+    <p class="mt-4">Start your agent using the Scion CLI:</p>
+    <BlogCode label="Launch a Scion cloud development agent" code={scionStart} copy="copy-scion-start" />
+    <p class="mt-4">Here is what happens during the run:</p>
+    <ol class="blog-list mt-4">
+      <li>Scion creates an isolated Git worktree on a new branch and starts the harness container.</li>
+      <li>The agent generates the application code and an integration test suite.</li>
+      <li>The agent executes <code>pytest</code> inside the container. The tests call LocalCloud on <code>host.docker.internal</code>, creating real buckets, publishing real Pub/Sub messages, and asserting Firestore records.</li>
+      <li>If a test encounters an API error or serialization bug, the agent reads the genuine stack trace from the Google Cloud SDK, fixes the implementation, and re-tests until green.</li>
+      <li>The agent commits its verified changes back to the worktree branch.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 id="step-4-reset">Step 4: Instant reset and worktree teardown</h2>
+    <p class="mt-4">When the agent completes its task, you review the pull request with full confidence that its integration tests passed against real API contracts. To wipe the local database and cloud state clean for the next agent task, run:</p>
+    <BlogCode label="Reset LocalCloud project state" code={resetLocalCloud} copy="copy-scion-reset" />
+    <p class="mt-4">In less than a second, all buckets, tables, and topics in the project are reset to clean state without restarting the container or downloading new images.</p>
+    <p class="mt-4">By uniting Scion's filesystem and process isolation with LocalCloud's cloud infrastructure sandbox, teams can unlock autonomous, high-velocity cloud engineering without compromising security, budgets, or developer machine stability.</p>
+  </section>
+</BlogArticle>

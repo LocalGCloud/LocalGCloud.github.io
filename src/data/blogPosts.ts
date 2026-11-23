@@ -75,6 +75,11 @@ export const blogPosts: BlogPostEntry[] = [
     'An agent that writes its own mocks is marking its own homework, and a real GCP key is too risky. Give it a local cloud that pushes back.',
   ),
   authoredEntry(
+    'scion-three-layer-isolation-localcloud',
+    'Three-Layer Isolation: Run Scion Agents on Local GCP',
+    'Scion isolates code in worktrees and containers. Add LocalCloud for the third layer: a zero-cost local Google Cloud sandbox for autonomous development.',
+  ),
+  authoredEntry(
     'missing-bigquery-emulator-local-sql',
     'Test Google BigQuery Locally Without a Cloud Project',
     'Google publishes no BigQuery emulator. Run GoogleSQL queries, table DDL and streaming inserts on localhost with the standard BigQuery client.',
