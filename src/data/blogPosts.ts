@@ -76,7 +76,7 @@ export const blogPosts: BlogPostEntry[] = [
   ),
   authoredEntry(
     'scion-three-layer-isolation-localcloud',
-    'Three-Layer Isolation: Run Scion Agents on Local GCP',
+    'Run Google Scion with LocalCloud for complete Agent isolation',
     'Scion isolates code in worktrees and containers. Add LocalCloud for the third layer: a zero-cost local Google Cloud sandbox for autonomous development.',
   ),
   authoredEntry(

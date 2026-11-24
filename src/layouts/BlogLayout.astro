@@ -91,6 +91,59 @@ const articleProps = article
   .blog-page :is(.site-panel, article[data-analytics-label]):has(> pre, > .code-block) > :not(pre, .code-block) { margin: 0; padding: 1rem; }
   .blog-page :is(.site-panel, article[data-analytics-label]):has(> pre, > .code-block) > :is(pre, .code-block) { margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--surface-2); }
   .blog-page :is(.site-panel, article[data-analytics-label]) > pre { padding: 1rem; }
+  .blog-code-panel[data-collapsible] { position: relative; }
+  .blog-code-panel[data-collapsible] pre.blog-code-collapsible {
+    max-height: calc(var(--collapsed-lines, 10) * 1.7em + 2rem);
+    overflow-y: hidden;
+    mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent 100%);
+    transition: max-height 200ms ease;
+  }
+  .blog-code-panel[data-collapsible].is-expanded pre.blog-code-collapsible {
+    max-height: none;
+    overflow-y: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .blog-page .blog-code-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.625rem 1rem !important;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .blog-code-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+  }
+  .blog-code-toggle:hover {
+    background: var(--surface);
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
+  .blog-code-chevron {
+    transition: transform 200ms ease;
+  }
+  .blog-code-panel.is-expanded .blog-code-chevron {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blog-code-panel[data-collapsible] pre.blog-code-collapsible,
+    .blog-code-chevron {
+      transition: none;
+    }
+  }
   .blog-page .blog-outcome { display: grid; gap: 1rem; padding: 1.25rem 1.5rem; font-size: var(--fs-small); }
   .blog-page .blog-outcome dt { font-weight: 600; color: var(--text); }
   .blog-page .blog-outcome dd { margin: 0.25rem 0 0; line-height: 1.6; color: var(--text-2); }

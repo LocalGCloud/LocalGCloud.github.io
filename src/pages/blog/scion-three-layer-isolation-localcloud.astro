@@ -9,7 +9,7 @@ const contents = [
   { id: 'step-1-start', label: 'Step 1: Start LocalCloud with the CLI' },
   { id: 'step-2-template', label: 'Step 2: Configure Scion with emulator variables' },
   { id: 'step-3-run', label: 'Step 3: Launch an autonomous agent' },
-  { id: 'walkthrough-pipeline', label: 'Walkthrough: Event-driven cloud pipeline' },
+  { id: 'example-pipeline', label: 'Example: Event-driven cloud pipeline' },
   { id: 'step-4-reset', label: 'Step 4: Instant reset and worktree teardown' },
 ];
 
@@ -166,7 +166,7 @@ const resetLocalCloud = `localcloud reset --project-id my-project`;
 
 <BlogArticle
   slug="scion-three-layer-isolation-localcloud"
-  kind="Guide"
+  kind="Walkthrough"
   deck="Scion provides dedicated Git worktrees and isolated containers so AI agents can execute with high agency. Pairing Scion with LocalCloud delivers the missing third layer: a zero-cost local Google Cloud sandbox for true yolo development without cloud credentials, blast radius, or bill shock."
   primary={{ href: '/docs/#install-the-cli', label: 'Install LocalCloud CLI' }}
   secondary={{ href: '/blog/why-ai-agents-need-local-cloud/', label: 'Why agents need local cloud' }}
@@ -201,7 +201,7 @@ const resetLocalCloud = `localcloud reset --project-id my-project`;
     <h2 id="architecture">How Scion and LocalCloud connect</h2>
     <p class="mt-4">Scion agent containers run inside Docker or Podman. LocalCloud runs on the same machine managed by the <code>localcloud</code> CLI. Standard Google Cloud client libraries automatically discover emulators when standard environment variables point to the host gateway:</p>
     <ul class="blog-list mt-4">
-      <li><strong>Networking</strong>: Inside Scion's Docker container, the host machine is reachable via <code>host.docker.internal</code> (on macOS, Windows, and modern Linux Docker).</li>
+      <li data-content-update><strong>Networking (<code>host.docker.internal</code> vs <code>localhost</code>)</strong>: Inside Scion's Docker container, <code>localhost</code> resolves to the container's own isolated loopback interface, where no emulator services are running. LocalCloud runs on the developer's host machine. Docker provides the special DNS name <code>host.docker.internal</code> (on macOS, Windows, and modern Linux Docker) to bridge out of the container to services listening on the host. Pointing an SDK to <code>localhost</code> inside a container yields an immediate connection refused error.</li>
       <li><strong>Standard SDK Support</strong>: Google Cloud client SDKs in Python, Go, Node.js, and Java inspect environment variables such as <code>STORAGE_EMULATOR_HOST</code> and <code>PUBSUB_EMULATOR_HOST</code>. When present, the SDK bypasses Google OAuth and routes requests directly to LocalCloud with anonymous credentials.</li>
       <li><strong>Zero Upstream Modifications</strong>: You do not need to modify Scion's source code or wait for upstream PRs. This integration uses Scion's standard template and environment mechanisms.</li>
     </ul>
@@ -220,6 +220,7 @@ const resetLocalCloud = `localcloud reset --project-id my-project`;
     <BlogCode label="Initialize Scion in your repository" code={scionInit} copy="copy-scion-init" />
     <p class="mt-4">To wire the agent's container to LocalCloud, create an agent template in <code>.scion/templates/localcloud/scion-agent.yaml</code>:</p>
     <BlogCode label=".scion/templates/localcloud/scion-agent.yaml" code={scionTemplate} copy="copy-scion-template" />
+    <p class="mt-4" data-content-update>Notice that emulator endpoints use <code>host.docker.internal</code> rather than <code>localhost</code>. Because Scion runs the agent inside an isolated Docker container, <code>localhost</code> refers to the container's private network stack. <code>host.docker.internal</code> bridges the container network out to the developer's laptop where LocalCloud is listening.</p>
     <p class="mt-4">Alternatively, if you want all agents in the project to automatically receive LocalCloud endpoints without specifying <code>--template</code>, configure project-wide environment variables using Scion's hub command:</p>
     <BlogCode label="Configure project-wide environment variables" code={scionEnvProject} copy="copy-scion-hub-env" />
   </section>
@@ -239,7 +240,7 @@ const resetLocalCloud = `localcloud reset --project-id my-project`;
   </section>
 
   <section>
-    <h2 id="walkthrough-pipeline">Walkthrough: Event-driven cloud pipeline</h2>
+    <h2 id="example-pipeline" data-content-update>Example: Event-driven cloud pipeline</h2>
     <p class="mt-4">To see the combined value of Scion and LocalCloud in practice, consider an autonomous agent tasked with building an event-driven order processing pipeline across three core Google Cloud services:</p>
     <ul class="blog-list mt-4">
       <li><strong>Cloud Storage (GCS)</strong>: Ingests raw JSON order payloads into an inbox bucket.</li>
@@ -247,9 +248,9 @@ const resetLocalCloud = `localcloud reset --project-id my-project`;
       <li><strong>Google BigQuery</strong>: Provisions an analytics dataset and table, stream-inserts the processed records, and executes analytical SQL queries.</li>
     </ul>
     <p class="mt-4">The agent writes real implementation code using standard Google Cloud client libraries:</p>
-    <BlogCode label="order_pipeline.go" code={pipelineGoCode} copy="copy-scion-pipeline-code" />
+    <BlogCode label="order_pipeline.go" code={pipelineGoCode} copy="copy-scion-pipeline-code" collapsible collapsedLines={10} />
     <p class="mt-4">The agent runs the code inside its isolated Scion container without requiring any cloud service accounts or internet access to GCP:</p>
-    <BlogCode label="Agent terminal execution inside Scion container" code={pipelineOutput} copy="copy-scion-pipeline-output" />
+    <BlogCode label="Agent terminal execution inside Scion container" code={pipelineOutput} copy="copy-scion-pipeline-output" collapsible collapsedLines={10} />
     <h3 class="mt-6 font-semibold">Why this combination changes agentic development</h3>
     <ul class="blog-list mt-4">
       <li><strong>No Mock Hallucinations</strong>: Without LocalCloud, agents are forced to write mock stubs. Stubs often deviate from real Google Cloud behaviors (like SQL dialect nuances, BigQuery streaming quotas, or Pub/Sub ack deadlines), leading to green CI runs that fail in production. With LocalCloud, the agent interacts with authentic API responses.</li>

@@ -9,14 +9,72 @@ interface Props {
   copy?: string;
   /** Wrap long lines: use for prompts, not for commands. */
   wrap?: boolean;
+  /** Whether the code block can collapse/expand. Enabled by default if code exceeds 12 lines. */
+  collapsible?: boolean;
+  /** Number of lines to show by default when collapsed. Defaults to 10. */
+  collapsedLines?: number;
 }
-const { label, code, copy, wrap = false } = Astro.props;
+const { label, code, copy, wrap = false, collapsible, collapsedLines = 10 } = Astro.props;
+
+const lineCount = code.trim().split('\n').length;
+const isCollapsible = collapsible ?? lineCount > 12;
 ---
 
-<div class="site-panel mt-5">
+<div class="site-panel mt-5 blog-code-panel" data-collapsible={isCollapsible ? '' : undefined}>
   <div class="flex items-center justify-between gap-4">
     <span class="site-kicker">{label}</span>
     {copy && <CopyButton text={code} analyticsLabel={copy} />}
   </div>
-  <pre class:list={[wrap && 'blog-prompt']}><code>{code}</code></pre>
+  <pre
+    class:list={[wrap && 'blog-prompt', isCollapsible && 'blog-code-collapsible']}
+    style={isCollapsible ? `--collapsed-lines: ${collapsedLines};` : undefined}
+    tabindex="0"
+  ><code>{code}</code></pre>
+  {isCollapsible && (
+    <div class="blog-code-footer">
+      <button
+        type="button"
+        class="blog-code-toggle"
+        aria-expanded="false"
+        data-expand-text={`Show all ${lineCount} lines`}
+        data-collapse-text="Collapse code"
+      >
+        <svg class="blog-code-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+        <span class="blog-code-toggle-label">Show all {lineCount} lines</span>
+      </button>
+    </div>
+  )}
 </div>
+
+<script>
+  function initCollapsibleCodeBlocks() {
+    document.querySelectorAll<HTMLElement>('.blog-code-panel[data-collapsible]').forEach((panel) => {
+      if (panel.dataset.collapsibleReady === 'true') return;
+      panel.dataset.collapsibleReady = 'true';
+
+      const toggle = panel.querySelector<HTMLButtonElement>('.blog-code-toggle');
+      const label = toggle?.querySelector<HTMLElement>('.blog-code-toggle-label');
+      if (!toggle || !label) return;
+
+      const expandText = toggle.getAttribute('data-expand-text') || 'Show more';
+      const collapseText = toggle.getAttribute('data-collapse-text') || 'Collapse code';
+
+      toggle.addEventListener('click', () => {
+        const isExpanded = panel.classList.toggle('is-expanded');
+        toggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        label.textContent = isExpanded ? collapseText : expandText;
+        if (!isExpanded) {
+          const rect = panel.getBoundingClientRect();
+          if (rect.top < 80) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    });
+  }
+
+  initCollapsibleCodeBlocks();
+  document.addEventListener('astro:page-load', initCollapsibleCodeBlocks);
+</script>
