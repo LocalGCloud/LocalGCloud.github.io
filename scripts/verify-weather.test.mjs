@@ -74,8 +74,9 @@ test('weather failures are cached and concurrent requests share one lookup', asy
   assert.equal((await handleWeather(new Request('https://local.cloud/api/weather', { method: 'POST' }), send)).status, 405);
 });
 
-function desktop({ theme = 'auto', reduced = false, transport = async () => Response.json({ theme: 'rain', expiresAt: Date.now() + 1800000 }), blocked = false } = {}) {
+function desktop({ theme = 'auto', reduced = false, transport = async () => Response.json({ theme: 'rain', expiresAt: Date.now() + 1800000 }), blocked = false, weatherCache = null } = {}) {
   const all = [], frames = new Map(), timers = new Map(), events = new Map(), stored = new Map([['lc-desktop-weather', theme]]);
+  if (weatherCache) stored.set('lc-weather-cache', weatherCache);
   let sequence = 0;
   const listen = target => Object.assign(target, { events: new Map(), addEventListener(name, fn) { this.events.set(name, fn); } });
   const context2d = new Proxy({}, { get: (_, key) => key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {}, set: () => true });
@@ -244,4 +245,24 @@ test('cold-start weather waits for page load, the delay and idle time, and skips
     await new Promise(setImmediate);
     assert.equal(imports.length, audience === 'humans' ? 1 : 0);
   }
+});
+
+test('automatic weather decision is cached for at least 1 day and reused without re-fetching', async () => {
+  let requests = 0;
+  const transport = async () => { requests++; return Response.json({ theme: 'rain', expiresAt: Date.now() + 1800000 }); };
+  const first = desktop({ transport });
+  await new Promise(setImmediate);
+  assert.equal(requests, 1);
+  assert.equal(first.root.dataset.desktopWeather, 'rain');
+  const cachedRaw = first.stored.get('lc-weather-cache');
+  assert.ok(cachedRaw);
+  const cached = JSON.parse(cachedRaw);
+  assert.equal(cached.theme, 'rain');
+  assert.ok(cached.expiresAt >= Date.now() + 86400000 - 1000, 'cache duration is at least 1 day');
+
+  let secondRequests = 0;
+  const second = desktop({ weatherCache: cachedRaw, transport: async () => { secondRequests++; return Response.json({ theme: 'sun', expiresAt: Date.now() + 1800000 }); } });
+  await new Promise(setImmediate);
+  assert.equal(secondRequests, 0, 'no network request made on second visit');
+  assert.equal(second.root.dataset.desktopWeather, 'rain', 'cached theme is immediately applied');
 });

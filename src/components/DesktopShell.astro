@@ -85,7 +85,6 @@ const currentViewURL = (view: string) => pagePath + (view === 'classic' ? '?view
     </nav>
     <span class="desktop-current" data-desktop-current aria-live="polite">{pageLabel}</span>
     <div class="desktop-toolbar-actions">
-      <button type="button" data-arrange-icons aria-pressed="false" data-content-update>Arrange icons</button>
       <button type="button" data-search-trigger title="Search documentation" aria-keyshortcuts="Meta+K Control+K">Search <kbd>⌘K</kbd></button>
       <a href={base + 'docs/#install-the-cli'} class="desktop-start">Get started</a>
     </div>
@@ -141,8 +140,7 @@ const currentViewURL = (view: string) => pagePath + (view === 'classic' ? '?view
     <button type="button" data-desktop-restore hidden>Show current page</button>
     <div data-desktop-tasks></div>
     <details name="desktop-popup" data-weather={weatherScript + ' ' + weatherStyles}><summary>Theme</summary></details>
-    <a href={currentViewURL('classic')} data-view-choice="classic">Classic site</a>
-    <a href={pagePath + '?view=mobile'} data-view-choice="mobile">Mobile view</a>
+    <button type="button" data-reset-layout hidden title="Reset icon layout to default">Reset icons</button>
   </footer>
   <nav class="mobile-dock" data-mobile-only data-pagefind-ignore aria-label="Mobile navigation">
     <a href={base} data-mobile-section="Home" aria-current={path === base ? 'page' : undefined}>
@@ -182,17 +180,15 @@ const currentViewURL = (view: string) => pagePath + (view === 'classic' ? '?view
       cloud.addEventListener(event, () => cloudLauncher().then(module => module.warm()).catch(() => {}), { once: true, passive: true });
     }
     const run = trigger => (shortcutModule ||= load(root.dataset.shortcutActions)).then(() => root.desktopAction(trigger));
-    try { if (localStorage.getItem('lc-desktop-layout')) run().catch(console.warn); } catch {}
+    const isDesk = () => document.documentElement.dataset.siteView === 'desktop';
+    if (isDesk()) run().catch(console.warn);
+    window.addEventListener('lc:view-change', () => { if (isDesk()) run().catch(console.warn); });
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      if (root.hasAttribute('data-desktop-arranging') && event.target.closest('.desktop-shortcut')) {
-        event.preventDefault();
-        return;
-      }
-      const trigger = event.target.closest('[data-open-demo],[data-arrange-icons],[data-my-cloud]');
-      if (!trigger || !trigger.hasAttribute('data-arrange-icons') && !window.HTMLDialogElement?.prototype.showModal) return;
+      const trigger = event.target.closest('[data-open-demo],[data-reset-layout],[data-my-cloud]');
+      if (!trigger || !trigger.hasAttribute('data-reset-layout') && !window.HTMLDialogElement?.prototype.showModal) return;
       event.preventDefault();
-      const action = trigger === cloud ? cloudLauncher().then(module => module.open()) : run(trigger);
+      const action = trigger === cloud ? cloudLauncher().then(m => m.open()) : run(trigger);
       action.catch(error => trigger.dataset.openDemo ? location.assign(trigger.href) : console.warn(error));
     }, true);
   })();

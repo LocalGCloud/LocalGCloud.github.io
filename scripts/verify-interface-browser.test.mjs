@@ -106,8 +106,6 @@ async function verifyVisitorShortcuts(browser, base) {
   assert.deepEqual(glyphs, Object.fromEntries(Object.entries(codes).map(([id, glyph]) => [id, [glyph, 44]])));
   assert.equal((await page.$$('.desktop-shortcuts a > img')).length, 8);
   await page.evaluate(() => { window.testShortcut = document.querySelector('[data-desktop-shortcut="demo"]'); });
-  await page.click('[data-arrange-icons]');
-  await page.waitForSelector('[data-desktop-arranging] .desktop-arrange-controls', { visible: true });
   const from = await (await page.$(desktopDemo)).boundingBox();
   const to = await (await page.$('[data-desktop-shortcut="home"]')).boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -120,7 +118,6 @@ async function verifyVisitorShortcuts(browser, base) {
   await page.waitForSelector('.desktop-shortcuts-left [data-my-cloud]');
   assert.equal(new URL(page.url()).pathname, '/docs/');
   await page.keyboard.press('Escape');
-  assert.equal(await page.$eval('[data-arrange-icons]', button => button.getAttribute('aria-pressed')), 'false');
   await page.click('.desktop-navigation > a[href="/"]');
   await page.waitForFunction(() => location.pathname === '/' && document.querySelector('h1').classList.contains('field-hero__headline'));
   assert.equal(await page.$eval('.desktop-shortcuts-left [data-open-demo]', link => window.testShortcut === link), true);
@@ -128,13 +125,11 @@ async function verifyVisitorShortcuts(browser, base) {
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.desktop-shortcuts-left [data-my-cloud]');
   await page.waitForSelector('.desktop-shortcuts-left [data-open-demo]');
-  await page.click('[data-arrange-icons]');
-  await page.waitForSelector('[data-reset-layout]', { visible: true });
+  await page.waitForSelector('[data-reset-layout]:not([hidden])', { visible: true });
   await page.click('[data-reset-layout]');
   await page.waitForSelector('.desktop-shortcuts-right [data-my-cloud]');
   await page.waitForSelector('.desktop-shortcuts-right [data-open-demo]');
   assert.equal(await page.evaluate(() => localStorage.getItem('lc-desktop-layout')), null);
-  await page.click('[data-arrange-icons]');
 
   await page.click('.desktop-shortcuts a[href="/contact/#contact-form"]');
   await page.waitForSelector('[data-contact-form]', { visible: true });

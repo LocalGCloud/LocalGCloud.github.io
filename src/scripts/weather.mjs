@@ -8,6 +8,9 @@ export function initDesktopWeather(menu) {
   menu.dataset.weatherReady = 'true';
   menu.classList.add('desktop-menu');
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const ONE_DAY = 86400000;
+  const readJSON = key => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; } };
+  const writeJSON = (key, val) => { try { val ? localStorage.setItem(key, JSON.stringify(val)) : localStorage.removeItem(key); } catch {} };
   const stored = read('lc-desktop-weather');
   let choice = ['auto', ...themes].includes(stored) ? stored : 'auto';
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
@@ -20,8 +23,11 @@ export function initDesktopWeather(menu) {
     <div data-weather-tools><button type="button" data-weather-visitor aria-label="Cloud visitor" title="Cloud visitor" aria-pressed="false">☁</button><a href="${shell.dataset.base || '/'}docs/privacy/#desktop-weather-themes" aria-label="Weather credits" title="Weather credits">ⓘ</a></div>
     <span role="status" data-weather-status></span>`;
   const pause = panel.querySelector('[data-weather-pause]'), visit = panel.querySelector('[data-weather-visitor]'), status = panel.querySelector('[data-weather-status]');
+  const cachedForecast = readJSON('lc-weather-cache');
   let weather='off', paused=read('lc-weather-motion') === 'pause' || read('lc-weather-motion') !== 'play' && reduced.matches, visitor=read('lc-weather-visitor') === 'true', time=0, last=0, raf=0, width=1, height=1, shapes=[], drops=[];
-  let backdrop, edges, ctx, edge, styles, dirty=true, forecast, controller, refresh, revision=0;
+  let backdrop, edges, ctx, edge, styles, dirty=true;
+  let forecast = (cachedForecast && themes.includes(cachedForecast.theme) && Number.isFinite(cachedForecast.expiresAt) && cachedForecast.expiresAt > Date.now()) ? cachedForecast : undefined;
+  let controller, refresh, revision=0;
   const observer = new MutationObserver(() => { dirty=true; schedule(); });
   function sync() {
     for (const tile of panel.querySelectorAll('[data-weather-choice]')) tile.setAttribute('aria-pressed', String(tile.dataset.weatherChoice === choice));
@@ -81,10 +87,14 @@ export function initDesktopWeather(menu) {
         const data=await received.json();
         if(!themes.includes(data.theme)||!Number.isFinite(data.expiresAt)||data.expiresAt<=Date.now())throw Error('Invalid weather');
         if(current!==revision)return;
+        if(!data.unavailable){
+          data.expiresAt=Math.max(data.expiresAt||0,Date.now()+ONE_DAY);
+          writeJSON('lc-weather-cache',data);
+        }
         forecast=data;
       } catch {
         if(current!==revision)return;
-        forecast={theme:'off',expiresAt:Date.now()+1800000,unavailable:true};
+        forecast={theme:'off',expiresAt:Date.now()+300000,unavailable:true};
       } finally {clearTimeout(timeout);}
     }
     if(current!==revision||!human()||document.hidden)return;
