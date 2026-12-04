@@ -326,7 +326,7 @@ test('shared dialogs, rolling headline, narrow search and automatic weather work
     return { request: request.startTime, load: performance.getEntriesByType('navigation')[0].loadEventEnd };
   });
   assert.ok(timing.request - timing.load >= 1400, 'weather waits until after load plus its delay');
-  assert.equal(await automatic.$eval('[data-weather-pause]', button => button.getAttribute('aria-label')), 'Resume theme', 'automatic lookup still runs with motion stopped');
+  assert.equal(await automatic.$eval('[data-weather-pause]', button => button.getAttribute('aria-label')), 'Pause theme', 'automatic weather starts playing by default');
   await automatic.click('[data-weather] summary');
   await automatic.click('[data-weather-choice="winter"]');
   await automatic.waitForFunction(() => document.documentElement.dataset.desktopWeather === 'winter'

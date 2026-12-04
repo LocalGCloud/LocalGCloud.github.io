@@ -12,7 +12,7 @@ export function initDesktopWeather(menu) {
   let choice = ['auto', ...themes].includes(stored) ? stored : 'auto';
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   let motion = read('lc-weather-motion') ?? 'auto';
-  const motionStopped = () => motion === 'pause' || (motion !== 'play' && reduced.matches);
+  const motionStopped = () => motion === 'pause' || (choice !== 'auto' && motion !== 'play' && reduced.matches);
   const panel = menu.querySelector('nav') || document.createElement('nav');
   panel.setAttribute('aria-label', 'Desktop theme');
   if (!panel.parentElement) menu.append(panel);
@@ -107,7 +107,7 @@ export function initDesktopWeather(menu) {
   window.addEventListener('lc:audience-change',update);window.addEventListener('lc:view-change',update);
   document.addEventListener('lc:page-mounted',()=>{dirty=true;schedule();});document.addEventListener('visibilitychange',update);
   reduced.addEventListener('change',event=>{
-    if(event.matches && motion==='play'){motion='auto';save();}
+    if(choice!=='auto' && event.matches && motion==='play'){motion='auto';save();}
     else {sync();paint();}
   });
   const random=(a,b)=>a+Math.random()*(b-a);

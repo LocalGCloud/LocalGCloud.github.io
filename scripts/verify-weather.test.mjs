@@ -200,7 +200,7 @@ test('theme tiles apply the chosen look and quick pause freezes it without chang
   assert.equal(page.stored.get('lc-desktop-weather'), 'rain');
   assert.equal(page.stored.get('lc-weather-motion'), 'pause');
   assert.equal(page.pause.attributes['aria-label'], 'Resume theme');
-  for (const [id, fn] of page.frames) { page.frames.delete(id); fn(100); }
+  for (const [id, fn] of [...page.frames]) { page.frames.delete(id); fn(100); }
   assert.equal(page.frames.size, 0);
   assert.equal(page.canvases().length, 2, 'pausing retains the current weather look');
   for (const theme of ['sun', 'snow', 'autumn']) {
@@ -300,11 +300,14 @@ test('automatic weather ignores the legacy day-long cache and refreshes at the f
   assert.equal(revisit.stored.has('lc-weather-cache'), false);
 });
 
-test('automatic weather still fetches and paints when reduced motion is enabled', async () => {
+test('automatic weather plays by default and can be paused with reduced motion enabled', async () => {
   const page = desktop({ reduced: true, transport: async () => Response.json({ theme: 'snow', expiresAt: Date.now() + 300000 }) });
   await new Promise(setImmediate);
   assert.equal(page.root.dataset.desktopWeather, 'snow');
-  for (const [id, fn] of page.frames) { page.frames.delete(id); fn(100); }
-  assert.equal(page.frames.size, 0, 'the snowfall look is static');
+  for (const [id, fn] of [...page.frames]) { page.frames.delete(id); fn(100); }
+  assert.equal(page.frames.size, 1, 'automatic snowfall starts playing');
   assert.equal(page.timers.size, 1, 'the forecast still refreshes');
+  page.pause.events.get('click')();
+  assert.equal(page.stored.get('lc-weather-motion'), 'pause');
+  assert.equal(page.timers.size, 0);
 });
