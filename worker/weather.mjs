@@ -1,25 +1,51 @@
 const PROVIDER = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
+const HOUR = 3600000;
 const inflight = new Map();
 const response = body => Response.json(body, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
 
 export function forecastTheme(data, latitude, now = Date.now()) {
-  return selectTheme(data, latitude, now) ?? 'off';
+  return selectTheme(data, latitude, now)?.theme ?? 'off';
 }
 
-function selectTheme(data, latitude, now) {
+function forecastPeriod(data, now) {
   const rows = data?.properties?.timeseries;
   if (!Array.isArray(rows)) return null;
-  const row = rows.reduce((nearest, item) => Number.isFinite(Date.parse(item?.time)) && (!nearest || Math.abs(Date.parse(item.time) - now) < Math.abs(Date.parse(nearest.time) - now)) ? item : nearest, null);
-  if (!row || Math.abs(Date.parse(row.time) - now) > 7200000) return null;
-  const symbol = row.data?.next_1_hours?.summary?.symbol_code ?? row.data?.next_6_hours?.summary?.symbol_code;
-  if (typeof symbol !== 'string' || !symbol) return null;
-  if (/snow|sleet/.test(symbol)) return 'snow';
-  if (/rain/.test(symbol)) return 'rain';
-  // Leaves are seasonal decoration; precipitation always takes precedence.
-  const month = new Date(now).getUTCMonth();
-  if ((latitude >= 23 && month >= 8 && month <= 10) || (latitude <= -23 && month >= 2 && month <= 4)) return 'autumn';
-  if (/_night|_polartwilight/.test(symbol)) return 'off';
-  return /^(clearsky|fair|partlycloudy)_day$/.test(symbol) ? 'sun' : 'off';
+  let current, nextStart = Infinity;
+  for (const row of rows) {
+    const start = Date.parse(row?.time);
+    if (!Number.isFinite(start) || start <= (current?.start ?? -Infinity)) continue;
+    const hourly = row.data?.next_1_hours?.summary?.symbol_code;
+    const symbol = hourly || row.data?.next_6_hours?.summary?.symbol_code;
+    if (typeof symbol !== 'string' || !symbol) continue;
+    const end = start + (hourly ? HOUR : 6 * HOUR);
+    if (start > now) nextStart = Math.min(nextStart, start);
+    else if (now < end) current = { start, end, symbol, temperature: row.data?.instant?.details?.air_temperature };
+  }
+  return current && { ...current, end: Math.min(current.end, nextStart) };
+}
+
+function localMonth(now, timeZone) {
+  if (timeZone) {
+    try { return Number(new Intl.DateTimeFormat('en-US', { timeZone, month: 'numeric' }).format(now)); } catch {}
+  }
+  return new Date(now).getUTCMonth() + 1;
+}
+
+function selectTheme(data, latitude, now, timeZone) {
+  const period = forecastPeriod(data, now);
+  if (!period) return null;
+  const { symbol, temperature, end: expiresAt } = period;
+  let theme = 'off';
+  if (/snow|sleet/.test(symbol)) theme = 'snow';
+  else if (/rain/.test(symbol)) theme = 'rain';
+  else if (Number.isFinite(temperature) && temperature <= 0) theme = 'winter';
+  else if (/^(clearsky|fair|partlycloudy)_day$/.test(symbol)) theme = 'sun';
+  else {
+    const month = localMonth(now, timeZone);
+    if ((latitude >= 23 && (month === 12 || month <= 2)) || (latitude <= -23 && month >= 6 && month <= 8)) theme = 'winter';
+    else if ((latitude >= 23 && month >= 9 && month <= 11) || (latitude <= -23 && month >= 3 && month <= 5)) theme = 'autumn';
+  }
+  return { theme, expiresAt };
 }
 
 export async function handleWeather(request, transport = fetch, cache = globalThis.caches?.default, now = Date.now()) {
@@ -33,11 +59,11 @@ export async function handleWeather(request, transport = fetch, cache = globalTh
   let cached;
   try { cached = await (await cache?.match(key))?.json(); } catch {}
   const present = record => {
-    const theme = selectTheme(record?.data, latitude, now);
+    const weather = selectTheme(record?.data, latitude, now, request.cf?.timezone);
     return response({
-      theme: theme ?? 'off',
-      expiresAt: record?.expiresAt ?? now + 300000,
-      ...(theme === null ? { unavailable: true } : {}),
+      theme: weather?.theme ?? 'off',
+      expiresAt: weather ? Math.min(weather.expiresAt, record.expiresAt) : Math.min(record?.expiresAt ?? Infinity, now + 300000),
+      ...(!weather ? { unavailable: true } : {}),
     });
   };
   if (cached?.expiresAt > now) return present(cached);

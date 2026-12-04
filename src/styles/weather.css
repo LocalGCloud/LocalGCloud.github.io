@@ -1,12 +1,12 @@
 @media(min-width:64rem){
-      html.desktop-view[data-audience=humans]:is([data-desktop-weather=rain],[data-desktop-weather=snow]){
+      html.desktop-view[data-audience=humans]:is([data-desktop-weather=rain],[data-desktop-weather=snow],[data-desktop-weather=winter]){
         --bg:#202c3c;--bg-2:#1e2a3a;--surface:#202c3c;--surface-2:#28394e;--surface-3:#34465b;
         --code-bg:#192536;--code-text:#e3edfb;--chrome:#293b51;--line:#40566e;--line-strong:#57728e;
         --text:#edf3fc;--text-2:#bfcddd;--text-3:#adbed1;--accent:#8db9ff;--accent-strong:#b0d0ff;--accent-soft:#2b4566;
         --border:#40566e;--border-hover:#91baf0;--weather-shortcut:#edf5ff;
       }
       html.desktop-view[data-audience=humans][data-desktop-weather=rain]{--desktop-bg:radial-gradient(ellipse at 75% 15%,#7a9aad 0,transparent 55%),linear-gradient(145deg,#354c62,#506e83 58%,#91aeb6)}
-      html.desktop-view[data-audience=humans][data-desktop-weather=snow]{--desktop-bg:radial-gradient(ellipse at 70% 15%,#abc6d9 0,transparent 60%),linear-gradient(145deg,#4c6c88,#7eabc2 60%,#c4dce5);--surface:#23354a;--bg:#23354a;--chrome:#30495f}
+      html.desktop-view[data-audience=humans]:is([data-desktop-weather=snow],[data-desktop-weather=winter]){--desktop-bg:radial-gradient(ellipse at 70% 15%,#abc6d9 0,transparent 60%),linear-gradient(145deg,#4c6c88,#7eabc2 60%,#c4dce5);--surface:#23354a;--bg:#23354a;--chrome:#30495f}
       html.desktop-view[data-audience=humans][data-desktop-weather=sun]{--desktop-bg:radial-gradient(ellipse at 90% 0,#fff0ba 0,transparent 45%),linear-gradient(145deg,#9dcddd,#d7e3d3 55%,#efd7a4);--weather-shortcut:#2b4656}
       html.desktop-view[data-audience=humans][data-desktop-weather=autumn]{--desktop-bg:radial-gradient(ellipse at 90% 0,#ffe5ae 0,transparent 50%),linear-gradient(145deg,#93b5be,#c9bca4 55%,#b68762);--surface:#fffaf2;--bg:#fffaf2;--chrome:#f4ebdc;--line:#ddd0bb;--line-strong:#cdbd9e;--weather-shortcut:#39454a}
       html.desktop-view[data-audience=humans][data-desktop-weather] .desktop-shortcut{color:var(--weather-shortcut)}
@@ -29,7 +29,7 @@ html.desktop-view[data-audience=humans] [data-weather] button[data-weather-choic
 [data-weather-choice=rain]{--weather-tile-bg:linear-gradient(145deg,#30485f,#789eb5)}
 [data-weather-choice=rain]::before{background:repeating-linear-gradient(105deg,transparent 0 16px,#d4efff70 17px,transparent 18px 30px);transform:skewY(-25deg) scale(1.4)}
 [data-weather-choice=sun]{--weather-tile-bg:radial-gradient(circle at 82% 14%,#fff9db 0 12%,#ffe8a273 13% 35%,transparent 60%),linear-gradient(145deg,#a9d2e1,#f4dfac)}
-[data-weather-choice=snow]{--weather-tile-bg:linear-gradient(145deg,#4c6c88,#b3d4e4)}
+[data-weather-choice=snow],[data-weather-choice=winter]{--weather-tile-bg:linear-gradient(145deg,#4c6c88,#b3d4e4)}
 [data-weather-choice=snow]::before{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 2px 4px/29px 27px,radial-gradient(circle,#fffc 0 1px,transparent 2px) 12px 16px/41px 31px}
 [data-weather-choice=autumn]{--weather-tile-bg:linear-gradient(145deg,#a9bdb5,#d9b182)}
 [data-weather-choice=autumn]::before{background:radial-gradient(ellipse,#b96132 0 3px,transparent 4px) 4px 5px/35px 31px,radial-gradient(ellipse,#d49335 0 4px,transparent 5px) 18px 16px/47px 39px;transform:rotate(-20deg) scale(1.3)}

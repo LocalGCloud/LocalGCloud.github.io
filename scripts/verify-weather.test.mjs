@@ -6,24 +6,53 @@ import { forecastTheme, handleWeather } from '../worker/weather.mjs';
 import { initDesktopPopups } from '../src/scripts/desktop-controller.mjs';
 
 const now = Date.parse('2026-07-01T12:00:00Z');
-const forecast = (symbol, time = now) => ({ properties: { timeseries: [{ time: new Date(time).toISOString(), data: { next_1_hours: { summary: { symbol_code: symbol } } } }] } });
+const forecastRow = (symbol, time = now, temperature, hours = 1) => ({
+  time: new Date(time).toISOString(),
+  data: { instant: { details: { air_temperature: temperature } }, [`next_${hours}_hours`]: { summary: { symbol_code: symbol } } },
+});
+const forecast = (...timeseries) => ({ properties: { timeseries } });
 const request = cf => Object.assign(new Request('https://local.cloud/api/weather?lat=0&lon=0', { headers: { Cookie: 'private=1', 'CF-Connecting-IP': '192.0.2.1' } }), { cf });
 const memoryCache = () => {
   const records = new Map();
   return { async match(key) { return records.get(key.url)?.clone(); }, async put(key, value) { records.set(key.url, value.clone()); } };
 };
 
-test('automatic weather selects only supported themes and leaves cloudy/night scenes on the main theme', () => {
+test('automatic weather gives precipitation priority and uses winter for cold or dry winter conditions', () => {
   for (const [symbol, theme] of [['rain', 'rain'], ['lightrainshowers_day', 'rain'], ['sleet', 'snow'], ['snow', 'snow'], ['clearsky_day', 'sun'], ['fair_day', 'sun'], ['cloudy', 'off'], ['clearsky_night', 'off']]) {
-    assert.equal(forecastTheme(forecast(symbol), 37, now), theme, symbol);
+    assert.equal(forecastTheme(forecast(forecastRow(symbol)), 37, now), theme, symbol);
   }
   const north = Date.parse('2026-10-01T12:00:00Z'), south = Date.parse('2026-04-01T12:00:00Z');
-  assert.equal(forecastTheme(forecast('cloudy', north), 37, north), 'autumn');
-  assert.equal(forecastTheme(forecast('cloudy', south), -33, south), 'autumn');
-  assert.equal(forecastTheme(forecast('rain', north), 37, north), 'rain');
-  assert.equal(forecastTheme(forecast('cloudy', north), 0, north), 'off');
-  assert.equal(forecastTheme(forecast('clearsky_day', now - 10800000), 37, now), 'off');
-  assert.equal(forecastTheme({ properties: { timeseries: [{ time: 'invalid', data: forecast('clearsky_day').properties.timeseries[0].data }] } }, 37, now), 'off');
+  const december = Date.parse('2026-12-04T12:00:00Z');
+  for (const [symbol, time, latitude, temperature, expected] of [
+    ['cloudy', north, 37, 12, 'autumn'], ['cloudy', south, -33, 8, 'autumn'], ['cloudy', north, 0, 20, 'off'],
+    ['cloudy', december, 37, 4, 'winter'], ['cloudy', now, -33, 4, 'winter'], ['cloudy', december, -33, 20, 'off'],
+    ['cloudy', north, 37, 0, 'winter'], ['clearsky_day', december, 37, -1, 'winter'],
+    ['fair_day', north, 37, 10, 'sun'], ['fair_day', december, 37, 8, 'sun'],
+    ['rain', december, 37, 0, 'rain'], ['snowshowers_day', december, 37, -2, 'snow'],
+  ]) assert.equal(forecastTheme(forecast(forecastRow(symbol, time, temperature)), latitude, time), expected, symbol);
+});
+
+test('automatic weather uses the interval in progress and expires when the next one starts', async () => {
+  const hour = 3600000, time = now + 45 * 60000;
+  const data = forecast(forecastRow('fair_day', now + hour), forecastRow('rain'), { time: 'invalid' });
+  assert.equal(forecastTheme(data, 37, time), 'rain');
+  assert.equal(forecastTheme(data, 37, now + hour), 'sun');
+  assert.equal(forecastTheme(data, 37, now - 1), 'off');
+  assert.equal(forecastTheme(data, 37, now + 2 * hour), 'off');
+  assert.equal(forecastTheme(forecast(forecastRow('snow', now, 0, 6)), 37, now + 3 * hour), 'snow');
+  const result = await handleWeather(request({ latitude: 37, longitude: -122 }), async () => Response.json(data), memoryCache(), time);
+  assert.deepEqual(await result.json(), { theme: 'rain', expiresAt: now + hour });
+});
+
+test('automatic seasons use the request location’s calendar date', async () => {
+  const time = Date.parse('2026-12-01T01:00:00Z');
+  const data = forecast(forecastRow('cloudy', time, 5));
+  const send = async () => Response.json(data);
+  const cf = { latitude: 37, longitude: -122, timezone: 'America/Los_Angeles' };
+  const result = await handleWeather(request(cf), send, memoryCache(), time);
+  assert.equal((await result.json()).theme, 'autumn');
+  const fallback = await handleWeather(request({ ...cf, timezone: 'invalid' }), send, memoryCache(), time);
+  assert.equal((await fallback.json()).theme, 'winter');
 });
 
 test('missing/invalid edge location never triggers an upstream request or accepts client coordinates', async () => {
@@ -40,7 +69,7 @@ test('forecasts share a coarse-area cache, strip visitor identity, and respect p
   const cache = memoryCache(), calls = [];
   const send = async (url, options) => {
     calls.push({ url, options });
-    return Response.json(forecast('rain'), { headers: { Expires: new Date(now + 3600000).toUTCString(), 'Last-Modified': new Date(now).toUTCString() } });
+    return Response.json(forecast(forecastRow('rain'), forecastRow('rain', now + 3600000)), { headers: { Expires: new Date(now + 3600000).toUTCString(), 'Last-Modified': new Date(now).toUTCString() } });
   };
   const cf = { latitude: '37.7749', longitude: '-122.4194' };
   const first = await handleWeather(request(cf), send, cache, now);
@@ -74,7 +103,7 @@ test('weather failures are cached and concurrent requests share one lookup', asy
   assert.equal((await handleWeather(new Request('https://local.cloud/api/weather', { method: 'POST' }), send)).status, 405);
 });
 
-function desktop({ theme = 'auto', reduced = false, transport = async () => Response.json({ theme: 'rain', expiresAt: Date.now() + 1800000 }), blocked = false, weatherCache = null } = {}) {
+function desktop({ theme = 'auto', reduced = false, transport = async () => Response.json({ theme: 'rain', expiresAt: Date.now() + 1800000 }), blocked = false, weatherCache = null, clock = Date } = {}) {
   const all = [], frames = new Map(), timers = new Map(), events = new Map(), stored = new Map([['lc-desktop-weather', theme]]);
   if (weatherCache) stored.set('lc-weather-cache', weatherCache);
   let sequence = 0;
@@ -85,7 +114,7 @@ function desktop({ theme = 'auto', reduced = false, transport = async () => Resp
     all.push(el);return el;
   };
   const pause = element('button'), visitor = element('button'), status = element('span');
-  const tiles = ['auto', 'off', 'rain', 'sun', 'snow', 'autumn'].map(theme => Object.assign(element('button'), { dataset: { weatherChoice: theme } }));
+  const tiles = ['auto', 'off', 'rain', 'sun', 'snow', 'winter', 'autumn'].map(theme => Object.assign(element('button'), { dataset: { weatherChoice: theme } }));
   const fields = { '[data-weather-pause]': pause, '[data-weather-visitor]': visitor, '[data-weather-status]': status };
   const panel = listen({ parentElement: true, setAttribute() {}, querySelector: name => fields[name], querySelectorAll: () => tiles }), menu = listen({ classList: { add() {} }, dataset: { weather: '/_astro/weather.mjs /_astro/weather.css' }, querySelector: () => panel, open: true });
   menu.contains = target => target === menu || target === panel || target === pause || target === visitor || tiles.includes(target);
@@ -96,7 +125,7 @@ function desktop({ theme = 'auto', reduced = false, transport = async () => Resp
   const media = listen({ matches: reduced });
   const context = { document, window: { addEventListener: (name, fn) => events.set(name, fn) }, matchMedia: () => media,
     localStorage: { getItem: key => { if (blocked) throw Error('blocked'); return stored.get(key); }, setItem: (key, value) => { if (blocked) throw Error('blocked'); stored.set(key, value); } },
-    MutationObserver: class { observe() {} disconnect() {} }, AbortController, Date, Math, fetch: transport, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    MutationObserver: class { observe() {} disconnect() {} }, AbortController, Date: clock, Math, fetch: transport, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
     requestAnimationFrame(fn) { const id = ++sequence;frames.set(id, fn);return id; }, cancelAnimationFrame: id => frames.delete(id),
     setTimeout(fn, delay) { const id = ++sequence;timers.set(id, { fn, delay });return id; }, clearTimeout: id => timers.delete(id),
   };
@@ -247,22 +276,35 @@ test('cold-start weather waits for page load, the delay and idle time, and skips
   }
 });
 
-test('automatic weather decision is cached for at least 1 day and reused without re-fetching', async () => {
+test('automatic weather ignores the legacy day-long cache and refreshes at the forecast expiry', async () => {
   let requests = 0;
-  const transport = async () => { requests++; return Response.json({ theme: 'rain', expiresAt: Date.now() + 1800000 }); };
-  const first = desktop({ transport });
+  let time = now;
+  const clock = { now: () => time };
+  const transport = async () => Response.json({ theme: ++requests === 1 ? 'rain' : 'sun', expiresAt: time + 900000 });
+  const page = desktop({ weatherCache: JSON.stringify({ theme: 'autumn', expiresAt: time + 86400000 }), transport, clock });
   await new Promise(setImmediate);
   assert.equal(requests, 1);
-  assert.equal(first.root.dataset.desktopWeather, 'rain');
-  const cachedRaw = first.stored.get('lc-weather-cache');
-  assert.ok(cachedRaw);
-  const cached = JSON.parse(cachedRaw);
-  assert.equal(cached.theme, 'rain');
-  assert.ok(cached.expiresAt >= Date.now() + 86400000 - 1000, 'cache duration is at least 1 day');
-
-  let secondRequests = 0;
-  const second = desktop({ weatherCache: cachedRaw, transport: async () => { secondRequests++; return Response.json({ theme: 'sun', expiresAt: Date.now() + 1800000 }); } });
+  assert.equal(page.root.dataset.desktopWeather, 'rain');
+  page.events.get('lc:view-change')();
+  assert.equal(requests, 1, 'view changes reuse the current unexpired forecast');
+  const [{ delay, fn: refresh }] = page.timers.values();
+  assert.equal(delay, 900000);
+  time += delay;
+  await refresh();
+  assert.equal(requests, 2);
+  assert.equal(page.root.dataset.desktopWeather, 'sun');
+  const revisit = desktop({ transport, clock });
   await new Promise(setImmediate);
-  assert.equal(secondRequests, 0, 'no network request made on second visit');
-  assert.equal(second.root.dataset.desktopWeather, 'rain', 'cached theme is immediately applied');
+  assert.equal(requests, 3, 'a new visit resolves the current network location');
+  assert.equal(revisit.root.dataset.desktopWeather, 'sun');
+  assert.equal(revisit.stored.has('lc-weather-cache'), false);
+});
+
+test('automatic weather still fetches and paints when reduced motion is enabled', async () => {
+  const page = desktop({ reduced: true, transport: async () => Response.json({ theme: 'snow', expiresAt: Date.now() + 300000 }) });
+  await new Promise(setImmediate);
+  assert.equal(page.root.dataset.desktopWeather, 'snow');
+  for (const [id, fn] of page.frames) { page.frames.delete(id); fn(100); }
+  assert.equal(page.frames.size, 0, 'the snowfall look is static');
+  assert.equal(page.timers.size, 1, 'the forecast still refreshes');
 });

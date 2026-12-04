@@ -304,11 +304,13 @@ test('shared dialogs, rolling headline, narrow search and automatic weather work
 
   const automatic = await browser.newPage();
   await automatic.setViewport({ width: 1280, height: 800 });
-  await automatic.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await automatic.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await automatic.evaluateOnNewDocument(() => {
     Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });
     localStorage.setItem('lc-audience', 'humans');
-    localStorage.setItem('lc-desktop-weather', 'auto'); localStorage.setItem('lc-weather-motion', 'play');
+    localStorage.setItem('lc-desktop-weather', 'auto');
+    localStorage.removeItem('lc-weather-motion');
+    localStorage.setItem('lc-weather-cache', JSON.stringify({ theme: 'autumn', expiresAt: Date.now() + 86400000 }));
   });
   const forecast = automatic.waitForResponse(response => new URL(response.url()).pathname === '/api/weather');
   await automatic.goto(base + '/', { waitUntil: 'load' });
@@ -316,11 +318,20 @@ test('shared dialogs, rolling headline, narrow search and automatic weather work
   const result = await forecast;
   assert.equal(result.status(), 200);
   const data = await result.json();
-  assert.ok(['off', 'rain', 'sun', 'snow', 'autumn'].includes(data.theme));
+  if (!process.env.INTERFACE_BASE_URL) assert.equal(data.theme, 'rain');
+  else assert.ok(['off', 'rain', 'sun', 'snow', 'winter', 'autumn'].includes(data.theme));
   await automatic.waitForFunction(theme => (document.documentElement.dataset.desktopWeather || 'off') === theme, {}, data.theme);
   const timing = await automatic.evaluate(() => {
     const request = performance.getEntriesByType('resource').find(entry => new URL(entry.name).pathname === '/api/weather');
     return { request: request.startTime, load: performance.getEntriesByType('navigation')[0].loadEventEnd };
   });
   assert.ok(timing.request - timing.load >= 1400, 'weather waits until after load plus its delay');
+  assert.equal(await automatic.$eval('[data-weather-pause]', button => button.getAttribute('aria-label')), 'Resume theme', 'automatic lookup still runs with motion stopped');
+  await automatic.click('[data-weather] summary');
+  await automatic.click('[data-weather-choice="winter"]');
+  await automatic.waitForFunction(() => document.documentElement.dataset.desktopWeather === 'winter'
+    && getComputedStyle(document.documentElement).getPropertyValue('--desktop-bg').includes('#abc6d9'));
+  await automatic.setViewport({ width: 390, height: 844 });
+  await automatic.waitForFunction(() => document.documentElement.dataset.siteView === 'mobile'
+    && !document.documentElement.dataset.desktopWeather);
 });

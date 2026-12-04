@@ -1,5 +1,5 @@
-const themes = ['off', 'rain', 'sun', 'snow', 'autumn'];
-const names = { auto: 'Local weather', off: 'Main theme', rain: 'Rainwash', sun: 'Sunlight', snow: 'Snowfall', autumn: 'Autumn leaves' };
+const themes = ['off', 'rain', 'sun', 'snow', 'winter', 'autumn'];
+const names = { auto: 'Local weather', off: 'Main theme', rain: 'Rainwash', sun: 'Sunlight', snow: 'Snowfall', winter: 'Winter', autumn: 'Autumn leaves' };
 
 export function initDesktopWeather(menu) {
   const root = document.documentElement;
@@ -8,12 +8,11 @@ export function initDesktopWeather(menu) {
   menu.dataset.weatherReady = 'true';
   menu.classList.add('desktop-menu');
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
-  const ONE_DAY = 86400000;
-  const readJSON = key => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; } };
-  const writeJSON = (key, val) => { try { val ? localStorage.setItem(key, JSON.stringify(val)) : localStorage.removeItem(key); } catch {} };
   const stored = read('lc-desktop-weather');
   let choice = ['auto', ...themes].includes(stored) ? stored : 'auto';
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  let motion = read('lc-weather-motion') ?? 'auto';
+  const motionStopped = () => motion === 'pause' || (motion !== 'play' && reduced.matches);
   const panel = menu.querySelector('nav') || document.createElement('nav');
   panel.setAttribute('aria-label', 'Desktop theme');
   if (!panel.parentElement) menu.append(panel);
@@ -23,13 +22,12 @@ export function initDesktopWeather(menu) {
     <div data-weather-tools><button type="button" data-weather-visitor aria-label="Cloud visitor" title="Cloud visitor" aria-pressed="false">☁</button><a href="${shell.dataset.base || '/'}docs/privacy/#desktop-weather-themes" aria-label="Weather credits" title="Weather credits">ⓘ</a></div>
     <span role="status" data-weather-status></span>`;
   const pause = panel.querySelector('[data-weather-pause]'), visit = panel.querySelector('[data-weather-visitor]'), status = panel.querySelector('[data-weather-status]');
-  const cachedForecast = readJSON('lc-weather-cache');
-  let weather='off', paused=read('lc-weather-motion') === 'pause' || read('lc-weather-motion') !== 'play' && reduced.matches, visitor=read('lc-weather-visitor') === 'true', time=0, last=0, raf=0, width=1, height=1, shapes=[], drops=[];
+  let weather='off', visitor=read('lc-weather-visitor') === 'true', time=0, last=0, raf=0, width=1, height=1, shapes=[], drops=[];
   let backdrop, edges, ctx, edge, styles, dirty=true;
-  let forecast = (cachedForecast && themes.includes(cachedForecast.theme) && Number.isFinite(cachedForecast.expiresAt) && cachedForecast.expiresAt > Date.now()) ? cachedForecast : undefined;
-  let controller, refresh, revision=0;
+  let forecast, controller, refresh, revision=0;
   const observer = new MutationObserver(() => { dirty=true; schedule(); });
   function sync() {
+    const paused = motionStopped();
     for (const tile of panel.querySelectorAll('[data-weather-choice]')) tile.setAttribute('aria-pressed', String(tile.dataset.weatherChoice === choice));
     pause.disabled=choice==='off';pause.textContent=paused?'▶':'Ⅱ';
     pause.title=paused?'Resume theme':'Pause theme';pause.setAttribute('aria-label',pause.title);pause.setAttribute('aria-pressed',String(paused));
@@ -60,6 +58,7 @@ export function initDesktopWeather(menu) {
   function schedule() { if(!raf&&backdrop&&!document.hidden&&human())raf=requestAnimationFrame(tick); }
   function tick(now) {
     raf=0;if(!backdrop||!human()||document.hidden)return;
+    const paused = motionStopped() || (weather === 'winter' && !visitor);
     if(!paused&&last&&now-last<1000/30){schedule();return;}
     if(dirty){measure();dirty=false;}
     const dt=paused?0:last?Math.min((now-last)/1000,.06):0;last=now;draw(dt);
@@ -76,21 +75,17 @@ export function initDesktopWeather(menu) {
     stylesheet();
     if(document.hidden){cancelAnimationFrame(raf);raf=0;return;}
     if(choice!=='auto'){weather=choice;status.textContent=choice==='off'?'Main theme. Weather is off.':names[choice];paint();return;}
-    if(paused){status.textContent='Weather theme paused.';paint();return;}
+    if(motion==='pause'){status.textContent='Weather theme paused.';paint();return;}
     if(!forecast||forecast.expiresAt<=Date.now()) {
-      weather='off';paint();status.textContent='Checking approximate local weather…';
+      paint();status.textContent='Checking approximate local weather…';
       const requestController=controller=new AbortController();const timeout=setTimeout(()=>requestController.abort(),5000);
       try {
         const base=shell.dataset.base||'/';
-        const received=await fetch(base+'api/weather',{credentials:'omit',cache:'no-store',signal:controller.signal});
+        const received=await fetch(base+'api/weather',{credentials:'omit',cache:'no-store',signal:requestController.signal});
         if(!received.ok)throw Error('Weather unavailable');
         const data=await received.json();
         if(!themes.includes(data.theme)||!Number.isFinite(data.expiresAt)||data.expiresAt<=Date.now())throw Error('Invalid weather');
         if(current!==revision)return;
-        if(!data.unavailable){
-          data.expiresAt=Math.max(data.expiresAt||0,Date.now()+ONE_DAY);
-          writeJSON('lc-weather-cache',data);
-        }
         forecast=data;
       } catch {
         if(current!==revision)return;
@@ -102,16 +97,19 @@ export function initDesktopWeather(menu) {
     refresh=setTimeout(update,Math.max(1000,forecast.expiresAt-Date.now()));
   }
   const save = () => {
-    try {localStorage.setItem('lc-desktop-weather',choice);localStorage.setItem('lc-weather-motion',paused?'pause':'play');localStorage.setItem('lc-weather-visitor',String(visitor));} catch {}
+    try {localStorage.setItem('lc-desktop-weather',choice);localStorage.setItem('lc-weather-motion',motion);localStorage.setItem('lc-weather-visitor',String(visitor));} catch {}
     update();
   };
-  panel.addEventListener('click',event=>{const tile=event.target.closest('[data-weather-choice]');if(tile){choice=tile.dataset.weatherChoice;paused=reduced.matches;save();}});
-  pause.addEventListener('click',()=>{paused=!paused;save();});
+  panel.addEventListener('click',event=>{const tile=event.target.closest('[data-weather-choice]');if(tile){choice=tile.dataset.weatherChoice;motion=reduced.matches?'auto':'play';save();}});
+  pause.addEventListener('click',()=>{motion=motionStopped()?'play':'pause';save();});
   visit.addEventListener('click',()=>{visitor=!visitor;save();});
   window.addEventListener('resize',()=>{dirty=true;schedule();});
   window.addEventListener('lc:audience-change',update);window.addEventListener('lc:view-change',update);
   document.addEventListener('lc:page-mounted',()=>{dirty=true;schedule();});document.addEventListener('visibilitychange',update);
-  reduced.addEventListener('change',event=>{if(event.matches){paused=true;save();}});
+  reduced.addEventListener('change',event=>{
+    if(event.matches && motion==='play'){motion='auto';save();}
+    else {sync();paint();}
+  });
   const random=(a,b)=>a+Math.random()*(b-a);
   const reset=p=>{p.x=random(-30,width+30);p.y=random(-height*.5,-10);p.speed=random(.7,1.5);p.size=random(1,3);p.phase=random(0,6.28);return p;};
   function measure(){
@@ -134,6 +132,7 @@ export function initDesktopWeather(menu) {
     const active=document.documentElement.dataset.siteView==='desktop'&&document.documentElement.dataset.audience!=='agents'&&innerWidth>=1024;
     if(!active||weather==='off')return;
     drawVisitor();
+    if(weather==='winter')return;
     if(weather==='sun'){
       const glow=ctx.createRadialGradient(width*.92,50,5,width*.92,50,width*.73);
       glow.addColorStop(0,'#fff2c2db');glow.addColorStop(.46,'#ffeab75c');glow.addColorStop(1,'#fff4d000');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
