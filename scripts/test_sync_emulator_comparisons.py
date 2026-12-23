@@ -271,6 +271,12 @@ class Descriptions(unittest.TestCase):
         self.assertEqual(rows[0]['description'], 'Returns the absolute value of a number.')
         self.assertEqual(rows[0]['docs'], 'https://cloud.google.com/bigquery/docs/reference/standard-sql/mathematical_functions#abs')
 
+    def test_bigquery_rows_show_their_production_scope(self):
+        header = ','.join(['local_development', *sync.BIGQUERY_COLUMNS])
+        row = 'implemented,sql.function.f,F,Returns a value.,sql,Function,partial,implemented,always NULL,https://cloud.google.com/bigquery/docs/reference/standard-sql/search_functions,lite'
+        result, = sync.bigquery_rows(header + '\n' + row + '\n')
+        self.assertEqual((result['local'], result['other'], result['note']), ('limited', 'available', 'always NULL'))
+
     def test_bigquery_full_and_mixed_edition_boundaries_survive_for_implemented_rows(self):
         import csv
         import io
@@ -278,7 +284,7 @@ class Descriptions(unittest.TestCase):
             entry = dict.fromkeys(sync.BIGQUERY_COLUMNS, '')
             entry.update(capability_id='sql.function.ml-forecast', feature_name='ML.FORECAST',
                          description='Returns future values from a trained time series model.', surface='sql', category='ML',
-                         local_development='implemented', goccy_status='unknown', local_edition=edition,
+                         local_production='implemented', goccy_status='unknown', local_edition=edition,
                          local_limitations='edition:' + note,
                          google_documentation='https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-forecast')
             def document():

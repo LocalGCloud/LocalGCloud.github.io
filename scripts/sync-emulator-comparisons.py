@@ -369,7 +369,7 @@ BIGQUERY_CATEGORIES = {'Expression': 'Expressions', 'Scripting & Procedural': 'S
                        'RowAccessPolicies': 'Row access policies', 'Function': 'Functions', 'Type': 'Types',
                        'Operator': 'Operators', 'Clauses': 'Clauses', 'Tables': 'Tables'}
 BIGQUERY_STATES = {'implemented': 'available', 'partial': 'limited', 'unsupported': 'unavailable', 'unknown': 'unknown'}
-BIGQUERY_COLUMNS = ['capability_id', 'feature_name', 'description', 'surface', 'category', 'local_development', 'goccy_status',
+BIGQUERY_COLUMNS = ['capability_id', 'feature_name', 'description', 'surface', 'category', 'local_production', 'goccy_status',
                     'local_limitations', 'google_documentation', 'local_edition']
 
 
@@ -381,7 +381,8 @@ def bigquery_rows(text):
     out = []
     for number, entry in enumerate(reader, 2):
         try:
-            local, other = BIGQUERY_STATES[entry['local_development']], BIGQUERY_STATES[entry['goccy_status']]
+            # COMPARISON.md compares against production BigQuery, so its totals count the production scope.
+            local, other = BIGQUERY_STATES[entry['local_production']], BIGQUERY_STATES[entry['goccy_status']]
         except KeyError as error:
             raise SyncError(f'bigquery: row {number} has unknown status {error}')
         edition = entry['local_edition']
