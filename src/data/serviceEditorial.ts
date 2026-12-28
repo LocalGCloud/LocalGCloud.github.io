@@ -38,7 +38,7 @@ const editorial = {
   logging: { slug: 'cloud-logging', category: 'operations', iconId: 'logging', description: 'Log ingestion, listing, metrics, and sink workflows.' },
   monitoring: { slug: 'cloud-monitoring', category: 'operations', iconId: 'monitoring', description: 'Metric writes, filtered time-series reads, and alert-policy configuration.' },
   gke: { slug: 'gke', category: 'compute', iconId: 'gke', description: 'Cluster workflows backed by a local k3d Kubernetes runtime.' },
-  compute: { slug: 'compute-engine', category: 'compute', iconId: 'compute', description: "Compute Engine doesn't run in LocalCloud; use Google Cloud for VM workloads." },
+  compute: { slug: 'compute-engine', category: 'compute', iconId: 'compute', description: 'Docker-backed guest containers with systemd, persistent disks, firewalls, and metadata server.' },
   cloudrun: { slug: 'cloud-run', category: 'compute', iconId: 'cloudrun', description: 'Service and revision workflows backed by local Docker containers.' },
   memorystore: { slug: 'memorystore', category: 'databases', iconId: 'memorystore', description: 'Valkey-backed RESP data workflows.' },
   workflows: { slug: 'cloud-workflows', category: 'integration', iconId: 'workflows', description: 'Workflow deployment and execution workflows.' },
@@ -64,11 +64,12 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["gcs.managed-folders"], summary: "Managed folders and hierarchical-namespace folders", workflow: "Create a managed folder and set its IAM policy, or rename a folder in a hierarchical-namespace bucket, and assert the listing." },
       { operations: ["gcs.notifications"], summary: "Object event delivery to local Pub/Sub topics, including archive events", workflow: "Create a Pub/Sub topic and bucket notification. Upload, update metadata, or delete an object, then assert the event type and object name." },
       { operations: ["gcs.hmac"], summary: "HMAC keys and signed XML requests", workflow: "Create a service-account HMAC key and sign XML requests. Rotate or revoke it, then assert that the old signature is rejected." },
+      { operations: ["gcs.usage.meters"], summary: "Per-project operation-class and stored-byte usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after storage requests to track Class A, Class B, free operations, and stored byte-hours." },
     ],
     boundaries: [
       "Object versioning, archive events, soft delete, folders, and managed folders run locally",
-      "Retention policies, object holds, and local Cloud KMS keys are enforced. Lifecycle rules are stored; validate scheduled lifecycle actions in Google Cloud",
-      "Set bucket IAM policies through the gateway (port 5380) so IAM checks use them. Storage gRPC is not served; use the JSON or XML API",
+      "Retention policies, object holds, and local Cloud KMS keys are enforced. Lifecycle rules run on demand or on lifecycle_interval_seconds (off by default)",
+      "Bucket IAM policies are served on every Storage port and inside JSON batch requests. Storage gRPC is not served; use the JSON or XML API",
       "Notifications deliver to existing Pub/Sub topics at least once. Ordering and atomic object-and-event delivery: validate in Google Cloud",
     ],
   },
@@ -82,6 +83,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["pubsub.subscription-expiration-and-storage-policy"], summary: "Subscription expiration policy settings", workflow: "Set a subscription expirationPolicy and read it back over the API and after a restart. This supports configuration tests only: no subscription expires locally, and a topic messageStoragePolicy is accepted but not stored." },
       { operations: ["pubsub.authenticated-push"], summary: "Authenticated push with locally signed OIDC tokens", workflow: "Configure an OIDC service account and audience on a push subscription. Have the receiver validate the locally signed bearer token against the LocalCloud issuer and JWKS before accepting the message." },
       { operations: ["pubsub.other-advanced-fields"], summary: "Exactly-once delivery and ordering keys", workflow: "Enable exactly-once delivery and check that an acknowledged message is not redelivered and a stale ack ID is refused; publish with ordering keys and check per-key order." },
+      { operations: ["pubsub.usage.meters"], summary: "Per-project message-throughput usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after publishing and pulling messages to track metered Pub/Sub traffic." },
     ],
     boundaries: [
       "Export subscriptions and message transforms are accepted but have no effect: validate them in Google Cloud",
@@ -94,12 +96,13 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["firestore.documents.crud"], summary: "Document CRUD, batched writes, transactions, and field transforms", workflow: "Enable Firestore in the service list, create a document with a unique test ID, and read and update its fields. Commit related writes in a transaction or apply a server timestamp or increment, then delete the fixture and assert the missing-document path." },
       { operations: ["firestore.queries.indexes"], summary: "Queries, aggregations, real-time listeners, and index configuration", workflow: "Seed documents with different field values, run the filters, ordering, and aggregations used by the application, and compare the returned IDs. Attach a snapshot listener to assert the initial snapshot, and test index setup separately from document creation." },
       { operations: ["firestore.security-rules"], summary: "Security Rules for Firebase clients", workflow: "Point rulesFile in the Firestore service config at your rules file and restart Firestore. Run allowed and denied reads and writes as a mock Firebase user and assert the status your client handles." },
-      { operations: ["firestore.admin.production-profile"], summary: "TTL policies, point-in-time reads, backups, and export and import", workflow: "Set compatibilityProfile: production, create a TTL policy or backup schedule, and assert expired-document deletion or a restored database. Export to a local Cloud Storage bucket and import it back." },
+      { operations: ["firestore.admin.production-profile"], summary: "TTL policies, point-in-time reads, backups, clone, bulk delete, and export/import", workflow: "Create a TTL policy or backup schedule, assert expired-document deletion or a restored database, or clone from a point-in-time snapshot. Export to a local Cloud Storage bucket and import it back." },
+      { operations: ["firestore.usage.meters"], summary: "Per-project document read, write, and delete usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after reads, queries, and writes to track metered Firestore document operations." },
     ],
     boundaries: [
       "Opt-in: run localcloud start --services firestore",
-      "The default profile follows the Google emulator: listeners, field transforms, transactions, and Security Rules run locally. Set compatibilityProfile: production in the Firestore service config to require composite indexes and to use TTL policies, point-in-time reads, and backups",
-      "Native mode only. Datastore mode and Enterprise pipelines: use Google Cloud",
+      "Behaves as production Firestore: composite indexes are enforced, and listeners, field transforms, transactions, Security Rules, TTL policies, point-in-time reads, backups, and Native Enterprise pipelines run locally",
+      "Native mode only. Datastore mode and pipeline search stages: use Google Cloud",
       "Managed key custody, multi-region replication, and service guarantees: validate in Google Cloud",
     ],
   },
@@ -111,6 +114,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["bigtable.change-streams"], summary: "Change streams", workflow: "Open a change stream, mutate a row, and check the resulting record and continuation path. Use the local single-partition stream to test consumer handling of repeated records." },
       { operations: ["bigtable.snapshots-backups", "bigtable.persistence"], summary: "Data-bearing backups, copy/restore, and seven-day table undelete", workflow: "Back up a table containing known bytes, restore or copy the backup, and compare the restored rows through the native client. Test seven-day table undelete separately from backup restoration." },
       { operations: ["bigtable.iam", "bigtable.cli.cbt", "bigtable.browser.console"], summary: "IAM policy storage, cbt, and Console browsing", workflow: "Read and update stored IAM policies, browse rows in the Console, and run the cbt commands used by your scripts. Check native API errors when a write or cleanup operation fails." },
+      { operations: ["bigtable.usage.meters"], summary: "Per-project cluster node-hour usage meters", workflow: "Inspect GET /usage or GET /usage/estimate while clusters are running to track sampled Bigtable node-hours." },
     ],
     boundaries: [
       "IAM policies are stored and returned but not enforced; change streams use a single partition. Raster statistics (ST_REGIONSTATS) and legacy table snapshots: use Google Cloud",
@@ -125,27 +129,29 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["spanner.data-plane"], summary: "Full-text/vector search, property graphs, and graph algorithms", workflow: "Build small text, vector, or property-graph fixtures, run the application query, and assert matched rows or paths. Keep input shape and expected ordering explicit for search and graph tests." },
       { operations: ["spanner.sessions-transactions"], summary: "Sessions, serializable/repeatable-read transactions, and batch DML", workflow: "Open sessions and commit related writes in a transaction. Exercise the selected isolation level, conflicting updates, retries, and batch-DML results with application assertions." },
       { operations: ["spanner.partition-batch"], summary: "Partitioned queries/reads and batch writes", workflow: "Partition a read or query, process every returned token, and compare the combined result with a normal read. For batch writes, inspect each mutation-group result before retrying failures." },
-      { operations: ["spanner.instance-admin", "spanner.database-admin", "spanner.operations"], summary: "Instance/database administration, DDL, and long-running operations", workflow: "Create an instance and database, apply schema changes, and poll the returned operation. Read back configuration and DDL so provisioning tests verify the resulting resource." },
+      { operations: ["spanner.instance-admin", "spanner.database-admin", "spanner.operations"], summary: "Instance/database administration, editions, DDL, and long-running operations", workflow: "Create an instance (including Standard, Enterprise, or Enterprise Plus edition) and database, apply schema changes, and poll the returned operation. Read back configuration and DDL so provisioning tests verify the resulting resource." },
       { operations: ["spanner.iam"], summary: "Database roles and fine-grained access control", workflow: "Create database roles and a session with creator_role, then test allowed and denied queries and mutations. Stored IAM policies are returned but not evaluated, so database roles are the local access check." },
       { operations: ["spanner.backup"], summary: "Backup creation, copy, restore, and schedules", workflow: "Create a backup of known data and restore it into a separate database. Compare rows and schema after restore, and inspect schedules independently of backup creation." },
+      { operations: ["spanner.usage.meters"], summary: "Edition-aware processing-unit usage meters", workflow: "Inspect GET /usage or GET /usage/estimate to track sampled Spanner processing-unit seconds by Standard, Enterprise, or Enterprise Plus edition." },
     ],
     boundaries: [
       "Change streams use streaming SQL",
-      "Backups and change-stream history persist in the LocalCloud volume; project checkpoints do not capture Spanner",
+      "New databases persist as a write-ahead log with Apache Iceberg v3 and Parquet export; backups and change-stream history persist in the LocalCloud volume, while project checkpoints do not capture Spanner",
       "Stored IAM policies are not evaluated; test access with database roles and creator_role sessions",
       "CMEK, TrueTime, and regional infrastructure: use Google Cloud",
     ],
   },
   bigquery: {
     capabilities: [
-      { operations: ["bigquery.datasets.lifecycle", "bigquery.tables.lifecycle"], summary: "Datasets, tables, clones, and time travel", workflow: "Create a dataset and table, load deterministic rows, and test clone or time-travel reads used by your application. Compare row values and schema, then remove the owned dataset." },
+      { operations: ["bigquery.datasets.lifecycle", "bigquery.tables.lifecycle"], summary: "Datasets, tables, Apache Iceberg managed tables, clones, and time travel", workflow: "Create a dataset and standard or Apache Iceberg managed table, run INSERT/UPDATE/DELETE/MERGE, test clone or time-travel reads, and run EXPORT TABLE METADATA for Spark, PyIceberg, or DuckDB readers. Compare row values and schema, then remove the owned dataset." },
       { operations: ["bigquery.tables.lifecycle"], summary: "Row access policies, policy tags, and masking", workflow: "Apply a row access policy or policy tag and query as the relevant local principal. Assert both visible rows and masked values through the client path you deploy." },
       { operations: ["bigquery.sql.query"], summary: "Joins, window functions, CTEs, PIVOT/UNPIVOT, and MERGE", workflow: "Load a small input dataset and run joins, window functions, CTEs, PIVOT, or MERGE. Compare exact rows and expected errors before using the query in a larger pipeline." },
       { operations: ["bigquery.sql.scripting"], summary: "Procedural scripts, stored procedures, and dynamic SQL", workflow: "Run a multi-statement script or stored procedure against fixtures, including dynamic SQL if needed. Check variable handling, statement results, and failure behavior." },
       { operations: ["bigquery.jobs.lifecycle"], summary: "Jobs, dry runs, scheduled queries, and ML models", workflow: "Submit a job, inspect its result and dry-run response, and test scheduled-query configuration. With the full image, train a supported ML model on a small fixture and assert prediction output." },
       { operations: ["bigquery.materialized-views", "bigquery.information-schema"], summary: "Materialized views and INFORMATION_SCHEMA", workflow: "Create a materialized view and query it after changing source data. Use INFORMATION_SCHEMA to assert the metadata your migration or discovery tool relies on." },
-      { operations: ["bigquery.external-tables"], summary: "External tables over local Cloud Storage: CSV, JSONL, Parquet, Avro, ORC; temporary tableDefinitions; EXTERNAL_QUERY", workflow: "Upload a supported CSV, JSONL, Parquet, Avro, or ORC fixture to local Storage, then query its external table or pass it as a temporary tableDefinitions entry on the query job. Exercise EXTERNAL_QUERY with the specific supported connection your application uses." },
+      { operations: ["bigquery.external-tables"], summary: "External tables over local Cloud Storage (CSV, JSONL, Parquet, Avro, ORC), temporary tableDefinitions, WITH CONNECTION exports, and EXTERNAL_QUERY", workflow: "Upload a supported CSV, JSONL, Parquet, Avro, or ORC fixture to local Storage, then query its external table or pass it as a temporary tableDefinitions entry on the query job. Exercise EXTERNAL_QUERY with the specific supported connection your application uses." },
       { operations: ["bigquery.storage-api"], summary: "gRPC Storage Read/Write with Avro and Arrow", workflow: "Configure the separate gRPC Storage endpoint and CA trust, then read or write Avro or Arrow records. Compare schema and row contents independently of the REST query client." },
+      { operations: ["bigquery.usage.meters"], summary: "Query bytes billed, streaming insert, and logical storage usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after queries and loads to track query bytes billed, streaming insert bytes, and active logical byte-hours." },
     ],
     boundaries: [
       "Behavior varies with SQL, ML, and geography inputs; test your edge-case inputs. Policy-tag taxonomy import/export: validate in Google Cloud",
@@ -156,7 +162,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
   },
   sheets: {
     capabilities: [
-      { operations: ["sheets.values.get", "sheets.values.batch-get"], summary: "A1-range reads: values.get and values.batchGet", workflow: "Seed or write a spreadsheet, then read any A1 range with values.get or several with values.batchGet. Compare the returned rows with the lookup data expected by the consuming application." },
+      { operations: ["sheets.spreadsheets.metadata", "sheets.values.get", "sheets.values.batch-get"], summary: "Spreadsheet create/get and A1-range reads (values.get, values.batchGet)", workflow: "Create or seed a spreadsheet, inspect its metadata, then read any A1 range with values.get or several with values.batchGet. Compare the returned rows with the lookup data expected by the consuming application." },
       { operations: ["sheets.values.update", "sheets.values.append", "sheets.values.clear"], summary: "Cell writes: values.update, append and clear", workflow: "Write a grid of values with values.update, append rows after a table with values.append, or empty a range with values.clear, then read back the range to check which cells changed and which kept their values." },
     ],
     boundaries: [
@@ -170,6 +176,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["secretmanager.secrets.lifecycle"], summary: "Secret CRUD, labels, filters, expiry, and etags", workflow: "Create a secret containing fake development configuration, filter by label, and delete it during cleanup. Verify missing-secret and expired-secret handling without using production credentials." },
       { operations: ["secretmanager.versions.lifecycle"], summary: "Version add/access/list/enable/disable/destroy", workflow: "Add and access a version, disable or destroy it, and check the resulting application error. Use multiple versions to test a local credential rollout." },
       { operations: ["secretmanager.advanced-secret-management"], summary: "Software-backed customer-managed encryption keys (CMEK) and per-secret IAM policy APIs", workflow: "Protect a secret with a software-protected key from local Cloud KMS, add and access versions, then disable the key version and check the refused access. Set and read back a per-secret IAM policy." },
+      { operations: ["secretmanager.usage.meters"], summary: "Secret version access and active-version usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after accessing secret versions to track metered Secret Manager operations." },
     ],
     boundaries: [
       "Automatic rotation notifications and topic delivery: validate in Google Cloud",
@@ -183,6 +190,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["cloudtasks.tasks.lifecycle"], summary: "Task CRUD, BufferTask, and manual/automatic HTTP dispatch", workflow: "Create an HTTP task or POST a raw body through BufferTask on a queue with an HTTP target host. Trigger dispatch and assert the received body, delivery headers, and observed response." },
       { operations: ["cloudtasks.tasks.lifecycle"], summary: "Rate/concurrency limits, deadlines, retries, and attempt history", workflow: "Make the handler fail or exceed a deadline, then inspect attempt history and retry timing. Test rate and concurrency settings with enough tasks to observe their effect." },
       { operations: ["cloudtasks.tasks.lifecycle"], summary: "HTTP delivery with locally issued OAuth/OIDC credentials", workflow: "Set a task OAuth or OIDC credential and have the receiver verify the local token. Exercise queue-level credential overrides separately from the task-level configuration." },
+      { operations: ["cloudtasks.usage.meters"], summary: "Billable task-operation usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after creating and dispatching tasks to track metered Cloud Tasks operations." },
     ],
     boundaries: [
       "App Engine dispatch, logging sampling, CMEK, and pull queues: use Google Cloud",
@@ -196,6 +204,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["cloudscheduler.jobs.lifecycle"], summary: "Timezone-aware cron and schedule previews", workflow: "Configure a cron expression and timezone, then inspect the next-run preview. Choose a short test schedule and compare observed trigger times with the expected local schedule." },
       { operations: ["cloudscheduler.jobs.lifecycle"], summary: "HTTP/Pub/Sub delivery, retries, deadlines, and attempt history", workflow: "Point an HTTP job at a test receiver or a Pub/Sub job at a local topic. Introduce a failure and inspect retries, deadlines, and attempt history." },
       { operations: ["cloudscheduler.jobs.lifecycle"], summary: "HTTP delivery with locally issued OAuth/OIDC credentials", workflow: "Configure an OAuth or OIDC credential on an HTTP job and verify the token at the receiver. Trust the LocalCloud issuer and JWKS for this local delivery test." },
+      { operations: ["cloudscheduler.usage.meters"], summary: "Scheduled job-count usage meters", workflow: "Inspect GET /usage or GET /usage/estimate while scheduler jobs exist to track sampled Cloud Scheduler job-months." },
     ],
     boundaries: [
       "Authenticated receivers verify tokens against the local issuer and JWKS. App Engine targets: use Google Cloud",
@@ -230,10 +239,12 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
     capabilities: [
       { operations: ["dataproc.clusters.crud"], summary: "Local cluster lifecycle", workflow: "Create a cluster with Docker access and poll its operation until the cluster is RUNNING. Stop, start, or patch labels, and when testing local workload identity, choose a service account and check the identity seen inside the cluster." },
       { operations: ["dataproc.jobs.execution"], summary: "Spark, PySpark, Spark SQL, Hadoop, and Hive jobs", workflow: "Submit a small job to a cluster, or without a cluster to the on-demand container, and read its terminal state and driver output. For identity-aware jobs, assert the account exposed by the cluster's metadata relay." },
+      { operations: ["dataproc.batches.lifecycle"], summary: "Serverless Spark, PySpark, SparkR, and Spark SQL batches", workflow: "Create a serverless batch over REST or gRPC, monitor its state history and output, and test batch TTL or cancellation in the managed serverless pool." },
+      { operations: ["dataproc.usage.meters"], summary: "Cluster vCPU-second usage meters", workflow: "Inspect GET /usage or GET /usage/estimate while clusters are running to track sampled Dataproc vCPU-hours." },
     ],
     boundaries: [
-      "Each cluster is one local Docker container. Docker daemon access is required",
-      "Serverless batches, workflow templates, autoscaling, automated node repair, and production SLAs: validate in Google Cloud",
+      "Each cluster and serverless pool runs in local Docker containers. Docker daemon access is required",
+      "Sessions, workflow templates, autoscaling, automated node repair, and production SLAs: validate in Google Cloud",
     ],
   },
   cloudiam: {
@@ -242,12 +253,12 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["cloudiam.custom-roles.lifecycle"], summary: "Custom roles and grantable-role queries", workflow: "Create a custom role, update its included permissions, and inspect grantable roles. Apply it to a fixture principal and check the permissions the application requests." },
       { operations: ["cloudiam.service-accounts.management"], summary: "Service accounts, keys, key enable/disable, and testable-permission queries", workflow: "Create a service account and a key, inspect testable permissions, and enable or disable the key. Read back the state used by provisioning and credential-management code." },
       { operations: ["cloudiam.credentials.tokens"], summary: "Local access/ID tokens, impersonation, and blob/JWT signing", workflow: "Issue local access or ID tokens for a service account, or sign a blob or JWT. Verify token audience, issuer, and signature at your local receiver against the local JWKS." },
-      { operations: ["cloudiam.workload-identity.federation"], summary: "Workload identity pool and provider resources", workflow: "Create a workload identity pool and an OIDC provider, then read, update, delete, and undelete them as your provisioning code does. Check ID validation and duplicate-create errors." },
+      { operations: ["cloudiam.workload-identity.federation"], summary: "Workload identity pools, OIDC providers, and RFC 8693 token exchange", workflow: "Create a workload identity pool and an OIDC provider, exchange a subject JWT at /v1/token with CEL attribute mapping, and test federated access tokens against generateAccessToken." },
     ],
     boundaries: [
-      "Strict mode checks stored policies for IAM, KMS, Cloud Storage, Cloud Tasks, and Workflows; other services follow the strict-mode policy file. Open mode is not access control",
+      "Strict mode checks stored policies for IAM, KMS, Cloud Storage, Cloud Tasks, and Workflows, and forwards project roles to BigQuery; other services follow the strict-mode policy file. Open mode is not access control",
       "Supported conditions and project inheritance work locally. Full CEL, organization and folder ancestry, and deny policies: validate in Google Cloud",
-      "Tokens are issued by the local issuer and verified against its JWKS. Workload identity token exchange and Google-issued tokens: use Google Cloud",
+      "Tokens and federated OIDC exchanges are issued by the local issuer and verified against its JWKS. AWS/SAML/X.509 federation, workforce pools, and Google-issued tokens: use Google Cloud",
     ],
   },
   cloudresourcemanager: {
@@ -285,6 +296,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["logging.logs.write-list"], summary: "Log ingestion, listing, and filtering", workflow: "Write structured entries with resource, label, trace and payload fields, then list them with a Cloud Logging filter, ordering and paging. Assert the entries needed to diagnose a test request." },
       { operations: ["logging.sinks.config"], summary: "Sink configuration", workflow: "Create, update and read back a sink through the client library. Test configuration readback independently of any export delivery." },
       { operations: ["logging.metrics.logs-based"], summary: "Logs-based metric definition create/get/list/update/delete APIs", workflow: "Create a logs-based metric definition through the gRPC client library, update its filter, and read it back. Log entries do not generate metric values locally." },
+      { operations: ["logging.usage.meters"], summary: "Ingested log-byte usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after writing log entries to track ingested Cloud Logging bytes." },
     ],
     boundaries: [
       "Filters cover the common Cloud Logging query fields; regular expressions and functions are refused. Logs-based metric definitions store configuration; values aren't derived locally",
@@ -317,28 +329,31 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
   },
   compute: {
     capabilities: [
+      { operations: ["compute.instances.lifecycle"], summary: "Docker-backed Debian/Ubuntu guest instances with systemd, startup/shutdown scripts, ssh-keys, and metadata server", workflow: "Create an instance with gcloud, Terraform, or a client library, wait on the zonal operation, run commands via exec or the Console SSH terminal, and inspect serial output or metadata tokens." },
+      { operations: ["compute.disks-networking"], summary: "Persistent data disks, firewall rules, and read-only default network", workflow: "Create and attach a blank persistent disk at /mnt/disks/<device>, configure ingress firewall rules to publish TCP ports on 127.0.0.1, and verify disk persistence across instance stop/start." },
     ],
     boundaries: [
-      "Runs in Google Cloud; LocalCloud doesn't run VMs",
-      "Disks, snapshots, templates, and VPCs: use Google Cloud",
-      "A default-off local facade exists only to test SDK and Terraform wiring",
+      "Instances run as Docker containers rather than hypervisor VMs; Docker daemon access is required",
+      "Snapshots, machine images, instance templates, regional disks, custom networks, routes, and Cloud NAT: use Google Cloud",
+      "Persistent data disks map to local directories without block-device formatting or sizeGb enforcement",
     ],
   },
   cloudrun: {
     capabilities: [
-      { operations: ["cloudrun.services-revisions"], summary: "Service and revision lifecycle", workflow: "Create or update a service and poll its long-running operation. Read back the service's latest ready revision and Ready condition, and inspect a failed revision before using the returned service URL." },
-      { operations: ["cloudrun.services-revisions"], summary: "Docker container execution on service create/update", workflow: "Give LocalCloud Docker access, deploy an application image, and call it through its local URL or /run/invoke. Assert response content and test how deployment code handles a failed container launch." },
+      { operations: ["cloudrun.services-revisions"], summary: "Service and revision lifecycle with Docker container execution", workflow: "Create or update a service over REST v2, gRPC, or Knative v1, poll its long-running operation, and call the serving container through its local URL or /run/invoke." },
+      { operations: ["cloudrun.jobs-execution"], summary: "Cloud Run Jobs, Executions, and Tasks in Docker containers", workflow: "Create and run a Cloud Run Job over REST v2 or gRPC, inspect per-task execution state and logs, and test retries or execution cancellation." },
     ],
     boundaries: [
-      "Opt-in: run localcloud start --services cloudrun. Runs one container per revision through local Docker, so Docker runtime access is required",
-      "Jobs, domain mappings, traffic splitting, autoscaling and Secret Manager env references: use Google Cloud",
-      "After a restart, redeploy services whose containers stopped",
+      "Opt-in: run localcloud start --services cloudrun. Runs one container per revision and task containers through local Docker, so Docker runtime access is required",
+      "WorkerPools, domain mappings, traffic splitting, autoscaling, and Secret Manager env references: use Google Cloud",
+      "Running revision containers are adopted after a gateway restart; stopped or missing containers must be redeployed",
     ],
   },
   memorystore: {
     capabilities: [
       { operations: ["memorystore.resp.commands"], summary: "Valkey RESP, Lua, Pub/Sub, streams, and transactions", workflow: "Connect a Redis-compatible client to the Valkey endpoint, select the instance's redisDb, write a key, and verify expiry or transaction behavior. Use separate channel names when testing Pub/Sub across application namespaces." },
       { operations: ["memorystore.admin-api"], summary: "Redis instance lifecycle, labels, version labels, and AUTH retrieval", workflow: "Create an instance, update labels or redisConfigs, and retrieve its AUTH string. Read redisDb from the instance and check the data plane separately from administration metadata." },
+      { operations: ["memorystore.usage.meters"], summary: "Provisioned capacity GB-hour usage meters", workflow: "Inspect GET /usage or GET /usage/estimate while Redis instances exist to track sampled Memorystore GB-hours." },
     ],
     boundaries: [
       "One shared server: database numbers don't isolate Pub/Sub channels, and AUTH and server configuration aren't enforced",
@@ -374,6 +389,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["kms.iam.policies", "kms.audit.metrics", "kms.workflows.connectors"], summary: "Strict IAM, conditions, REST crypto audit entries, and authenticated Workflows connectors", workflow: "Apply a strict IAM policy and exercise allowed and denied cryptographic calls. Inspect the local audit entries of REST crypto calls, or invoke the authenticated KMS Workflows connector." },
       { operations: ["kms.cmek.secretmanager", "kms.inventory.protected-resources", "kms.autokey.key-handles"], summary: "Customer-managed encryption keys (CMEK) for Secret Manager, project inventory, and Autokey/KeyHandles", workflow: "Protect a Secret Manager secret with CMEK, then inspect its project-owned inventory entry. Exercise Autokey or KeyHandles for the supported Secret Manager resource scope." },
       { operations: ["kms.ekm.connections"], summary: "EKM connection and EKM config settings", workflow: "Create an EKM connection with service resolvers, update the project EKM config, and run the connectivity check. Verify validation errors without contacting an external key manager." },
+      { operations: ["kms.usage.meters"], summary: "Cryptographic operation and active key-version usage meters", workflow: "Inspect GET /usage or GET /usage/estimate after crypto calls to track metered Cloud KMS operations and active key versions." },
     ],
     boundaries: [
       "Software-protected keys run locally; HSM and external key versions are refused. EKM connection settings are stored and checked locally. Hardware key custody and Google authority: use Google Cloud",
@@ -388,6 +404,7 @@ export const serviceCompatibilityEditorial: Readonly<Record<string, ServiceCompa
       { operations: ["cloudsql.instances.clone", "cloudsql.instances.execute-sql"], summary: "Instance clone and executeSql", workflow: "Clone a seeded instance and assert its tables and users in the copy. Run statements through executeSql and check results, including partialResult on large queries." },
       { operations: ["cloudsql.instances.admin-maintenance", "cloudsql.cloudsql-advanced-lifecycle"], summary: "Backup records and instance administration responses", workflow: "Create, list, and delete backup records and inspect administration responses. Export, import, restore, and replica calls return DONE without moving data." },
       { operations: ["cloudsql.ssl-certs.lifecycle", "cloudsql.instances.admin-maintenance"], summary: "Server CA discovery and client certificate records", workflow: "With LocalCloud-generated TLS, retrieve the server CA and verify the engine certificate through your driver. Issue and list client certificates; the private key is returned once." },
+      { operations: ["cloudsql.usage.meters"], summary: "Instance vCPU and memory usage meters", workflow: "Inspect GET /usage or GET /usage/estimate while instances are running to track sampled Cloud SQL vCPU-hours and memory GB-hours." },
     ],
     boundaries: [
       "Instances share local engines. Version labels, database flags, tiers, and network settings don't create separate servers or change engine settings",

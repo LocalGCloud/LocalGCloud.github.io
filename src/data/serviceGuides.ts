@@ -172,10 +172,10 @@ export const serviceGuides: Readonly<Record<string, ServiceGuide>> = {
     reference: 'https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview',
   },
   compute: {
-    whenToUse: "Use when a workload needs control over a VM's operating system, attached disks, and network configuration. Run this workload on Google Cloud.",
-    intro: "Compute Engine runs virtual machines with configurable CPU, memory, disks, and networking. LocalCloud doesn't run VMs; use Google Cloud for them.",
-    typicalUses: ['VM-hosted applications', 'Machine-image and infrastructure provisioning'],
-    example: { title: 'Example use on Google Cloud', steps: ['Create a VM from a chosen machine image.', 'Run the application and measure its resource use.', 'Stop and delete the VM after testing, on Google Cloud.'] },
+    whenToUse: 'Use when a workload needs Linux guest instances with systemd, startup scripts, persistent data disks, firewall rules, and a metadata server. LocalCloud runs supported Debian and Ubuntu guest containers through Docker.',
+    intro: 'Compute Engine runs Linux instances with configurable machine types, disks, firewalls, and metadata. LocalCloud runs supported guest instances as Docker containers for local provisioning and application tests.',
+    typicalUses: ['Linux guest instance and startup-script tests', 'Persistent disk, firewall, and Terraform provisioning'],
+    example: { title: 'Create and inspect a local guest instance', steps: ['Create an instance with gcloud, Terraform, or a client library and wait on the zonal operation.', 'Attach a persistent data disk or run a command via exec or the Console SSH terminal.', 'Stop and delete the instance after verifying serial output and metadata tokens.'] },
     reference: 'https://docs.cloud.google.com/compute/docs/overview',
   },
   cloudrun: {

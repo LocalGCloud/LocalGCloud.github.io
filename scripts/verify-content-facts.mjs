@@ -342,8 +342,10 @@ for (const service of services) {
   }
   if (service.marketingStatus === 'unsupported' && editorial.capabilities.length) errors.push(`Unsupported service ${service.id} advertises local capabilities`);
   if (service.marketingStatus === 'supported' && !editorial.capabilities.length) errors.push(`Supported service ${service.id} has no compatibility capabilities`);
-  for (const id of supportedOperations) {
-    if (!referencedOperations.has(id)) errors.push(`New upstream operation ${id} needs a compatibility summary`);
+  if (service.marketingStatus !== 'unsupported') {
+    for (const id of supportedOperations) {
+      if (!referencedOperations.has(id)) errors.push(`New upstream operation ${id} needs a compatibility summary`);
+    }
   }
 }
 

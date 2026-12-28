@@ -67,7 +67,7 @@
     "other": "available",
     "description": "Refuses to delete a bucket that still contains objects and returns an error instead of removing the bucket or its contents.",
     "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/delete",
-    "notes": "Live objects, noncurrent versions and managed folders answer 409 conflict \"The bucket you tried to delete is not empty.\"; XML DELETE Bucket answers 409 BucketNotEmpty and gRPC FAILED_PRECONDITION; an unmet metageneration precondition stays 412; XML multipart uploads in progress are aborted."
+    "notes": "Live objects, noncurrent versions and managed folders answer 409 conflict \"The bucket you tried to delete is not empty.\"; XML DELETE Bucket answers 409 BucketNotEmpty and gRPC FAILED_PRECONDITION; an unmet ifMetagenerationMatch stays 412 and an unmet ifMetagenerationNotMatch 304; XML multipart uploads in progress are aborted."
   },
   {
     "id": "B08",
@@ -310,6 +310,206 @@
     "notes": "Validates entity and role; missing entry is 404."
   },
   {
+    "id": "B36",
+    "name": "Get the project's Cloud Storage service agent",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the email of the service agent Cloud Storage acts as for a project, the account to grant a Cloud KMS key or a Pub/Sub topic to.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/projects/serviceAccount/get",
+    "notes": "Project ID or number; resourcemanager.projects.get; real number with -validate-projects, else the synthetic number buckets report."
+  },
+  {
+    "id": "B40",
+    "name": "List buckets with XML GET Service",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Lists the buckets of the project named in the x-goog-project-id header as a ListAllMyBucketsResult document, each with its name and creation date.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-service",
+    "notes": "Name order, at most 1000 buckets; without the header every bucket is listed; asks storage.buckets.list on the project ()."
+  },
+  {
+    "id": "B41",
+    "name": "Create bucket with XML PUT Bucket",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Creates a bucket from a PUT request whose optional CreateBucketConfiguration document chooses its location, custom placement, default storage class and encryption.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/put-bucket-create",
+    "notes": "path-style and virtual-hosted-style; x-goog-acl, x-goog-bucket-object-lock-enabled and x-goog-bucket-retention-period; 409 BucketAlreadyOwnedByYou or BucketAlreadyExists, 400 InvalidBucketName."
+  },
+  {
+    "id": "B42",
+    "name": "Check bucket existence with XML HEAD Bucket",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Answers a HEAD request on a bucket with status 200 when the bucket exists and 404 when it does not, without a response body.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/head-bucket",
+    "notes": "Asks storage.buckets.get."
+  },
+  {
+    "id": "B43",
+    "name": "Read and replace the bucket ACL through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns a bucket access control list as an AccessControlList document, or replaces it from such a document or from a canned ACL named in a header.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-acls",
+    "notes": "READ, WRITE and FULL_CONTROL map to the JSON roles; project teams are GroupById entries; 400 under uniform bucket-level access."
+  },
+  {
+    "id": "B44",
+    "name": "Read and replace the default object ACL through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns or replaces the access control list a bucket gives new objects, sent as an AccessControlList document with the defaultObjectAcl query parameter.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/reference-headers",
+    "notes": "Canned object ACLs through x-goog-acl."
+  },
+  {
+    "id": "B45",
+    "name": "Read and replace bucket CORS through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns a bucket CORS configuration as a CorsConfig document, or replaces it with the origins, methods, response headers and cache time such a document lists.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "An empty CorsConfig removes the configuration."
+  },
+  {
+    "id": "B46",
+    "name": "Read and replace lifecycle rules through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Returns a bucket lifecycle configuration as a LifecycleConfiguration document, or replaces its rules, each one action with its conditions, from such a document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "Delete, SetStorageClass and AbortIncompleteMultipartUpload; SizeAboveBytes and SizeBelowBytes answer 501 NotImplemented and change nothing."
+  },
+  {
+    "id": "B47",
+    "name": "Read and set versioning through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Returns whether Object Versioning is enabled or suspended on a bucket as a VersioningConfiguration document, or sets it to Enabled or Suspended.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "A suspended bucket reads like one never versioned, an empty document, as the bucket keeps one flag."
+  },
+  {
+    "id": "B48",
+    "name": "Read and replace bucket labels through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the labels of a bucket as a Tagging document of key and value pairs, or replaces all of the bucket labels with the tag set such a document carries.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "The tagging parameter."
+  },
+  {
+    "id": "B49",
+    "name": "Read and set Requester Pays through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns whether Requester Pays is enabled on a bucket as a BillingConfiguration document, or enables or disables it with such a document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "The billing parameter."
+  },
+  {
+    "id": "B50",
+    "name": "Read and replace usage logging through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the bucket that receives the usage and storage logs of a bucket, and the log object prefix, as a Logging document, or replaces them with such a document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "The configuration is stored and returned."
+  },
+  {
+    "id": "B51",
+    "name": "Read and replace website configuration through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the main page suffix and the not-found page a bucket serves as a website, as a WebsiteConfiguration document, or replaces them with such a document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "The websiteConfig parameter."
+  },
+  {
+    "id": "B52",
+    "name": "Read and change default storage class through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the storage class a bucket gives new objects by default as a StorageClass document, or changes it with such a document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "The storageClass parameter."
+  },
+  {
+    "id": "B53",
+    "name": "Read and replace default encryption through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Returns the default Cloud KMS key and encryption enforcement of a bucket as an EncryptionConfiguration document, or replaces them with such a document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "The key must exist in the bucket location; FullyRestricted enforcement answers 501 NotImplemented and changes nothing."
+  },
+  {
+    "id": "B54",
+    "name": "Read location and custom placement through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the location a bucket was created in as a LocationConstraint document and the regions of a configurable dual-region as a CustomPlacementConfig document.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "Both are chosen at creation, so PUT with these parameters answers 501 NotImplemented."
+  },
+  {
+    "id": "B55",
+    "name": "Read object retention enablement through the XML API",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns whether a bucket lets objects carry their own retention configuration as an ObjectLockConfiguration document, and 404 for a bucket without it.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-bucket-metadata",
+    "notes": "404 ObjectLockConfigurationNotFoundError."
+  },
+  {
+    "id": "B56",
+    "name": "Delete many objects with XML POST Bucket",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Deletes up to 1000 objects or object versions a Delete document names in one request and reports each deleted key and each failure, or only the failures in quiet mode.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/post-bucket",
+    "notes": "Each key is deleted as DELETE Object deletes it, holds and retention included; asks storage.objects.delete on every named object before deleting any."
+  },
+  {
+    "id": "B60",
+    "name": "Relocate bucket across locations",
+    "area": "Buckets and project ownership",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that validates or moves an existing bucket to a new location, dual-region or custom placement configuration.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/relocate",
+    "notes": "Dry run, zero-downtime dual-region moves and syncing moves with write lock; metadata changes without physical data movement; storage.buckets.relocate."
+  },
+  {
+    "id": "B61",
+    "name": "Finalize pending bucket relocation",
+    "area": "Buckets and project ownership",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Advances a syncing bucket relocation operation through final synchronization after the caller confirms the write-downtime step.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/operations/advanceRelocateBucket",
+    "notes": "Advances syncing operations with TTL 6-48h and cancels pending relocations; 412 on bucket updates while syncing."
+  },
+  {
     "id": "O01",
     "name": "Read object metadata",
     "area": "Objects, listing, metadata, and protection",
@@ -537,7 +737,7 @@
     "other": "available",
     "description": "Copies a source object to a destination in one or more calls, returning a rewrite token to continue until the work is done, and can override metadata.",
     "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/rewrite",
-    "notes": "Storage class and custom time carry over unless the request names others."
+    "notes": "Storage class and custom time carry over unless the request names others; calls across locations or storage classes per U43."
   },
   {
     "id": "O24",
@@ -657,7 +857,7 @@
     "other": "available",
     "description": "Controls how much of an object's metadata a response includes: full returns every property, while noAcl leaves out the owner and access control list.",
     "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/get",
-    "notes": ""
+    "notes": "noAcl is the default for get and list, and only full lists acl; full needs getIamPolicy whatever the case of the parameter."
   },
   {
     "id": "O36",
@@ -677,7 +877,7 @@
     "other": "available",
     "description": "Lists the access control entries on an object, each granting an entity a role on that object.",
     "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objectAccessControls/list",
-    "notes": ""
+    "notes": "Answers storage#objectAccessControls with its kind."
   },
   {
     "id": "O38",
@@ -800,6 +1000,16 @@
     "notes": "New generation; overwrites a live object; copySourceAcl."
   },
   {
+    "id": "O50",
+    "name": "Bulk restore soft-deleted objects",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that restores many soft-deleted objects at once, filtered by a name glob or a soft-deletion time range.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/bulkRestore",
+    "notes": "globs, soft-deleted and created time bounds, allowOverwrite, copySourceAcl and per-count operation response; requires soft-delete policy."
+  },
+  {
     "id": "O51",
     "name": "Increment metageneration on metadata changes",
     "area": "Objects, listing, metadata, and protection",
@@ -828,6 +1038,156 @@
     "description": "Encrypts an object with your own AES-256 key supplied in request headers on each operation; Google keeps only a hash of the key afterwards.",
     "docs": "https://docs.cloud.google.com/storage/docs/encryption/customer-supplied-keys",
     "notes": "AES-256 at rest on JSON, XML, form, multipart and gRPC paths with Google's error reasons; checksums shown only with the key; keys sent over plain HTTP are not refused."
+  },
+  {
+    "id": "O54",
+    "name": "Object-list folders as prefixes",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "With a slash delimiter and includeFoldersAsPrefixes, also returns folders and managed folders as prefixes, even when no object lies beneath them.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/list",
+    "notes": "Honours prefix, glob and offsets; not combined with a contexts filter."
+  },
+  {
+    "id": "O60",
+    "name": "Read object ACL through the XML API",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the access control list of an object, or of one of its generations, as an AccessControlList document with the owner and each scope and permission.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-object-acls",
+    "notes": "Asks storage.objects.get and storage.objects.getIamPolicy."
+  },
+  {
+    "id": "O61",
+    "name": "Replace object ACL through the XML API",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Replaces the access control list of an object from an AccessControlList document or a canned ACL header, without changing the object data or generation.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/put-object-acls",
+    "notes": "The metageneration rises; x-goog-if-generation-match and x-goog-if-metageneration-match apply."
+  },
+  {
+    "id": "O62",
+    "name": "Read object retention through the XML API",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the retention mode and retain-until time of an object as a Retention document, and 404 when the object has no retention configuration.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-object-retention",
+    "notes": "Unlocked is GOVERNANCE and Locked is COMPLIANCE; 404 NoSuchObjectLockConfiguration."
+  },
+  {
+    "id": "O63",
+    "name": "Set object retention through the XML API",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Sets, extends or locks the retention configuration of an object from a Retention document; shortening or removing an unlocked one needs the bypass header.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/put-object-retention",
+    "notes": "x-goog-bypass-governance-retention; the bucket must have object retention."
+  },
+  {
+    "id": "O64",
+    "name": "Read object encryption through the XML API",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns how an object is encrypted as an Encryption document: the Cloud KMS key name, or the algorithm and key hash of a customer-supplied key.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/get-object-encryption",
+    "notes": "An empty document for Google-managed encryption."
+  },
+  {
+    "id": "O65",
+    "name": "Copy object with XML PUT and a copy source header",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Copies an object named by the x-goog-copy-source header into the request path, keeping its metadata or replacing it with the request headers, and answers a CopyObjectResult.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/put-object-copy",
+    "notes": "COPY and REPLACE directives, a copy onto itself with REPLACE changes metadata in place, source generation and x-goog-copy-source-if-* conditions, x-amz-copy-source, customer-supplied keys."
+  },
+  {
+    "id": "O66",
+    "name": "Compose objects with XML PUT and the compose parameter",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Concatenates the components a ComposeRequest document names, each with an optional generation and generation condition, into the object in the request path.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/put-object-compose",
+    "notes": "Headers describe the composite as an upload; retention and custom-time headers answer 501 NotImplemented."
+  },
+  {
+    "id": "O67",
+    "name": "Start an XML API resumable upload",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "limited",
+    "description": "Opens a resumable upload session from a POST request with the x-goog-resumable start header and answers 201 with the session URI in the Location header.",
+    "docs": "https://docs.cloud.google.com/storage/docs/xml-api/post-object-resumable",
+    "notes": "The headers describe the object as an upload does; fake-gcs-server starts a JSON API session only for an RSA-signed POST and answers 200."
+  },
+  {
+    "id": "O68",
+    "name": "Send XML API resumable upload chunks",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "limited",
+    "description": "Sends object data to the session URI in PUT requests with Content-Range, answered 308 with the persisted range until the last byte, and also answers status queries.",
+    "docs": "https://docs.cloud.google.com/storage/docs/performing-resumable-uploads",
+    "notes": "The session URI is the credential, needing no permission; fake-gcs-server continues only a JSON API session URI."
+  },
+  {
+    "id": "O69",
+    "name": "Cancel an XML API resumable upload",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Cancels a resumable upload with a DELETE request to its session URI, answered 204, and later requests to that session also answer 204.",
+    "docs": "https://docs.cloud.google.com/storage/docs/performing-resumable-uploads",
+    "notes": ""
+  },
+  {
+    "id": "O80",
+    "name": "Read single object context with extended data",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Retrieves one custom context entry on an object by key, including timestamps and any service-attached extended data, for a live or historical generation.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/viewFullContext",
+    "notes": "Returns storage#objectFullContext for live or specified generations; extendedData is never populated."
+  },
+  {
+    "id": "O81",
+    "name": "Read object IAM policy",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns an IAM policy representation of an object's access control list, mapping owner and reader entries to legacy object roles.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/getIamPolicy",
+    "notes": "Maps ACLs to legacyObjectOwner and legacyObjectReader; refused under uniform bucket-level access."
+  },
+  {
+    "id": "O82",
+    "name": "Replace object IAM policy",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Updates an object's access control list from an IAM policy carrying legacy object roles and checks policy etag concurrency.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/setIamPolicy",
+    "notes": "Validates roles, members, etag and public access prevention; advances metageneration."
+  },
+  {
+    "id": "O83",
+    "name": "Test object IAM permissions",
+    "area": "Objects, listing, metadata, and protection",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns which of the requested object permissions the caller holds on a specific object without requiring prior read access.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/testIamPermissions",
+    "notes": "Evaluates via AuthorizationEndpoint when configured or the local evaluator."
   },
   {
     "id": "D01",
@@ -917,7 +1277,7 @@
     "other": "available",
     "description": "Starts a resumable upload by sending the object name and optional metadata, and returns a session URI that later requests use to send the data.",
     "docs": "https://docs.cloud.google.com/storage/docs/performing-resumable-uploads",
-    "notes": "The URL names the bucket and a body naming another is refused with 400."
+    "notes": "The URL names the bucket and a body naming another is refused with 400; also served at gcloud's /resumable/upload/storage/v1/b/{bucket}/o path ()."
   },
   {
     "id": "U04",
@@ -1017,7 +1377,7 @@
     "other": "limited",
     "description": "Runs a request only if the object's current generation differs from the given number, which guards against acting on one particular version.",
     "docs": "https://docs.cloud.google.com/storage/docs/request-preconditions",
-    "notes": "Fails on a missing object; failed reads answer 304."
+    "notes": "Fails with 412 on a missing object; an equal value on an existing object answers a bodyless 304 on every JSON method, reads and writes alike, as Google's precondition table states for this parameter."
   },
   {
     "id": "U17",
@@ -1037,7 +1397,7 @@
     "other": "limited",
     "description": "Runs a request only if the object's metageneration differs from the given number, which shows whether metadata has changed since it was last read.",
     "docs": "https://docs.cloud.google.com/storage/docs/request-preconditions",
-    "notes": "Real metageneration; failed reads answer 304."
+    "notes": "Real metageneration; an equal value answers a bodyless 304 on every JSON method for objects, buckets, folders and managed folders, as Google's precondition table states."
   },
   {
     "id": "U19",
@@ -1128,6 +1488,66 @@
     "description": "Uploads one object in numbered parts through the XML API: an initiate request returns an upload ID, parts are sent separately, then a complete request joins them, or abort discards them.",
     "docs": "https://docs.cloud.google.com/storage/docs/multipart-uploads",
     "notes": "initiate, upload part, complete, abort, list parts and list uploads, with part size and ordering errors, persistence across restarts, encryption and lifecycle aborts; an empty completion is 400 MalformedXML; deleting the bucket aborts its uploads."
+  },
+  {
+    "id": "U40",
+    "name": "Partial response with the fields parameter",
+    "area": "Uploads and conditional operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns only the fields a request selects, with nested paths, sub-selections in parentheses applied to each list element and wildcards; an invalid selection answers 400.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api#partial-response",
+    "notes": "Checked against the API schema before the request runs, 400 Invalid field selection with reason invalidParameter at location fields; error bodies and media downloads are not filtered."
+  },
+  {
+    "id": "U41",
+    "name": "Not-found error messages",
+    "area": "Uploads and conditional operations",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Answers a missing bucket, object or bucket ACL entry with a 404 whose message names what is missing, such as a bucket that does not exist or no such object.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/status-codes",
+    "notes": "Production texts from recorded traffic and the official clients' tests; also the plain-text body of a JSON media download; other 404 texts unchanged."
+  },
+  {
+    "id": "U42",
+    "name": "Requester Pays billing project",
+    "area": "Uploads and conditional operations",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Refuses requests to a Requester Pays bucket that name no billing project with 400 UserProjectMissing; the userProject parameter names the project billed.",
+    "docs": "https://docs.cloud.google.com/storage/docs/requester-pays",
+    "notes": "opt-in -enforce-requester-pays, off by default; rewrites bill the source bucket, resumable uploads only the first request; createBillingAssignment holders are not exempted."
+  },
+  {
+    "id": "U43",
+    "name": "Rewrite across calls with maxBytesRewrittenPerCall",
+    "area": "Uploads and conditional operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Caps the bytes one rewrite call copies when source and destination differ in location or storage class, returning progress and a token until the copy is done.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/rewrite",
+    "notes": "1 MiB multiples; the completing call writes the destination with the first call's parameters; a changed cap or foreign token is invalid; tokens expire after a week."
+  },
+  {
+    "id": "U44",
+    "name": "Restore token of soft-deleted objects",
+    "area": "Uploads and conditional operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Gives each soft-deleted object of a hierarchical-namespace bucket a UUID restore token that soft-deleted reads and restores accept to tell objects apart.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/restore",
+    "notes": "optional, since name and generation always identify one here; a token that is not the generation's answers 404."
+  },
+  {
+    "id": "U45",
+    "name": "Bucket listing with partial success",
+    "area": "Uploads and conditional operations",
+    "local": "available",
+    "other": "available",
+    "description": "Lets a bucket listing return the reachable buckets and name the unreachable ones when a location is temporarily unavailable, instead of failing.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/list",
+    "notes": "Every location is reachable, so listings are complete and name no unreachable bucket."
   },
   {
     "id": "M01",
@@ -2047,7 +2467,7 @@
     "other": "unavailable",
     "description": "Renames a folder and everything in it as a long-running operation that cannot be canceled once it has started.",
     "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/folders/rename",
-    "notes": "long-running operation with Google's metadata, crash-atomic on disk; it completes before the response, so done is already true."
+    "notes": "long-running operation with Google's metadata, crash-atomic on disk; it completes before the response, so done is already true; a folder named without its trailing slash, as gcloud storage mv names the destination, is that folder."
   },
   {
     "id": "F05",
@@ -2130,6 +2550,136 @@
     "notes": ""
   },
   {
+    "id": "F20",
+    "name": "Hierarchical folder: deleteRecursive",
+    "area": "Folders and managed folders",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that deletes a folder together with all objects and subfolders beneath it in a hierarchical namespace bucket.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/folders/deleteRecursive",
+    "notes": "Enforces metageneration preconditions, holds and retention; keeps sibling folders."
+  },
+  {
+    "id": "M30",
+    "name": "Managed folder: update",
+    "area": "Folders and managed folders",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Patches a managed folder's Rapid Cache ingest-on-write policy map, merging entries and removing policies cleared with null.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/managedFolder/update",
+    "notes": "Validates cache existence and cache-level ingest-on-write conflicts."
+  },
+  {
+    "id": "C01",
+    "name": "Anywhere Cache: insert",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that creates an SSD-backed zonal Anywhere Cache on a bucket with a time-to-live and admission policy.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/anywhereCaches/insert",
+    "notes": "Validates zones, 1-7 day TTL and admission policies; models creating/running state transitions without data caching."
+  },
+  {
+    "id": "C02",
+    "name": "Anywhere Cache: get",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns metadata for one Anywhere Cache instance on a bucket, including its zone, state, time-to-live and admission policy.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/anywhereCaches/get",
+    "notes": ""
+  },
+  {
+    "id": "C03",
+    "name": "Anywhere Cache: list",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Lists all live and disabled Anywhere Cache instances configured on a bucket, returning results in pages using a maximum page size and page token.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/anywhereCaches/list",
+    "notes": "Omits disabled caches past the 1h grace period."
+  },
+  {
+    "id": "C04",
+    "name": "Anywhere Cache: update",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that updates an Anywhere Cache instance's time-to-live or admission policy.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/anywhereCaches/update",
+    "notes": "Tracks pendingUpdate until the operation completes; cancelling an update returns 400."
+  },
+  {
+    "id": "C05",
+    "name": "Anywhere Cache: disable",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Marks an Anywhere Cache instance as disabled while keeping it resumable for a one-hour grace period before removal.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/anywhereCaches/disable",
+    "notes": ""
+  },
+  {
+    "id": "C06",
+    "name": "Anywhere Cache: resume",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Restores a previously disabled Anywhere Cache instance to the running state while it remains within its grace period.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/anywhereCaches/resume",
+    "notes": "Refused unless currently disabled."
+  },
+  {
+    "id": "C07",
+    "name": "Rapid Cache: insert",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that provisions a zonal Rapid Cache instance with cache type and ingest-on-write settings.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/rapidCaches/insert",
+    "notes": "Validates rapid-cache and rapid-cache-ultra, no_read_admission, ingestOnWrite; metadata only."
+  },
+  {
+    "id": "C08",
+    "name": "Rapid Cache: get",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns metadata for one Rapid Cache instance on a bucket, including cache type, state, time-to-live and ingest-on-write setting.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/rapidCaches/get",
+    "notes": ""
+  },
+  {
+    "id": "C09",
+    "name": "Rapid Cache: list",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Lists all active and disabled Rapid Cache instances on a bucket, returning storage#rapidCaches items.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/rapidCaches/list",
+    "notes": ""
+  },
+  {
+    "id": "C10",
+    "name": "Rapid Cache: update",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Starts a long-running operation that updates a Rapid Cache instance's time-to-live, admission policy or ingest-on-write setting.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/rapidCaches/update",
+    "notes": ""
+  },
+  {
+    "id": "C11",
+    "name": "Rapid Cache: disable",
+    "area": "Anywhere Cache and Rapid Cache",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Disables a Rapid Cache instance and returns a completed long-running operation describing the disabled cache.",
+    "docs": "https://docs.cloud.google.com/storage/docs/json_api/v1/rapidCaches/disable",
+    "notes": ""
+  },
+  {
     "id": "G01",
     "name": "Storage v2 gRPC GetBucket",
     "area": "Current Storage v2 gRPC operations",
@@ -2137,7 +2687,7 @@
     "other": "unavailable",
     "description": "Returns the metadata of one bucket named in the request, through the Storage v2 gRPC API.",
     "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
-    "notes": ""
+    "notes": "read_mask per G25."
   },
   {
     "id": "G02",
@@ -2177,7 +2727,7 @@
     "other": "unavailable",
     "description": "Retrieves the buckets of a project, ordered lexicographically by name.",
     "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
-    "notes": "Filters by the parent project and rejects an unknown one."
+    "notes": "Filters by the parent project and rejects an unknown one; read_mask per G25."
   },
   {
     "id": "G06",
@@ -2187,7 +2737,7 @@
     "other": "unavailable",
     "description": "Retrieves an object's metadata, such as size, content type and checksums, without its data.",
     "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
-    "notes": ""
+    "notes": "read_mask per G25."
   },
   {
     "id": "G07",
@@ -2217,7 +2767,7 @@
     "other": "unavailable",
     "description": "Retrieves the objects in a bucket that match the criteria in the request, such as a prefix or delimiter.",
     "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
-    "notes": ""
+    "notes": "read_mask per G25."
   },
   {
     "id": "G10",
@@ -2237,7 +2787,7 @@
     "other": "unavailable",
     "description": "Retrieves an object's data as a stream of messages, and can start at an offset and stop at a limit.",
     "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
-    "notes": "customer-supplied and Cloud KMS keys decrypt per request."
+    "notes": "customer-supplied and Cloud KMS keys decrypt per request; read_mask per G25."
   },
   {
     "id": "G12",
@@ -2268,5 +2818,65 @@
     "description": "Reports the persisted size of an object that is still being written, so an interrupted upload knows where to resume.",
     "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
     "notes": ""
+  },
+  {
+    "id": "G20",
+    "name": "Storage v2 gRPC RewriteObject",
+    "area": "Current Storage v2 gRPC operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Rewrites a source object to a destination object, optionally overriding its metadata, and can continue a large copy across calls with a rewrite token.",
+    "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
+    "notes": "Source and destination preconditions, destination metadata or the source's, predefined ACL, customer-supplied and Cloud KMS keys; max_bytes_rewritten_per_call steps a rewrite between locations or storage classes, resumed with rewrite_token."
+  },
+  {
+    "id": "G21",
+    "name": "Storage v2 gRPC BidiReadObject",
+    "area": "Current Storage v2 gRPC operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Reads many byte ranges of one object over a single bidirectional stream and returns a read handle that reopens the same object generation.",
+    "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
+    "notes": "Up to 100 ranges per message, range_end per read_id, BidiReadObjectError details; a valid read handle reopens its generation without metadata or preconditions."
+  },
+  {
+    "id": "G22",
+    "name": "Storage v2 gRPC GetIamPolicy",
+    "area": "Current Storage v2 gRPC operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Returns the IAM policy of a bucket, or of a managed folder within it, at the requested policy version.",
+    "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
+    "notes": "Over the; one policy store for both APIs."
+  },
+  {
+    "id": "G23",
+    "name": "Storage v2 gRPC SetIamPolicy",
+    "area": "Current Storage v2 gRPC operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Replaces the IAM policy of a bucket or managed folder, guarded by the etag of the policy it replaces.",
+    "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
+    "notes": "Over the; same role, member, condition and etag validation as the JSON API."
+  },
+  {
+    "id": "G24",
+    "name": "Storage v2 gRPC TestIamPermissions",
+    "area": "Current Storage v2 gRPC operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Reports which of the requested permissions the caller holds on a bucket, an object or a managed folder.",
+    "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
+    "notes": "Over the; caller identified by the configured identity header sent as call metadata."
+  },
+  {
+    "id": "G25",
+    "name": "Storage v2 gRPC read masks",
+    "area": "Current Storage v2 gRPC operations",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Limits the fields bucket and object reads and listings return; without a mask, object reads and listings leave out access control lists and owners.",
+    "docs": "https://docs.cloud.google.com/storage/docs/reference/rpc/google.storage.v2",
+    "notes": "GetBucket, ListBuckets, GetObject, ReadObject, BidiReadObject and ListObjects with the storage.proto defaults; \"*\" selects every field; unknown paths are INVALID_ARGUMENT."
   }
 ]

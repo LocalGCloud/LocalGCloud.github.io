@@ -1,6 +1,6 @@
 # LocalCloud
 
-> localcloud is cloud for agents: a local Google Cloud runtime for AI coding agents, developers and CI pipelines. Run 25 Google Cloud services on localhost in one Docker container. No GCP account, credentials or billing. Free for open-source projects and individual developers.
+> localcloud is cloud for agents: a local Google Cloud runtime for AI coding agents, developers and CI pipelines. Run 26 Google Cloud services on localhost in one Docker container. No GCP account, credentials or billing. Free for open-source projects and individual developers.
 
 - Runs BigQuery, Cloud Storage, Pub/Sub, Spanner, Bigtable, Firestore, Cloud SQL, Memorystore (Redis/Valkey), Dataproc, Cloud Run, and more in one container.
 - Standard Google Cloud SDKs and Terraform connect through generated emulator environment variables.
@@ -84,6 +84,7 @@ Every service in the table runs locally. Firestore, GKE, and Cloud Run are opt-i
 | Cloud Workflows | `workflows` | yes | gRPC :5380 | `WORKFLOWS_EMULATOR_HOST=localhost:5380` | [guide](https://local.cloud/services/cloud-workflows.md) |
 | Cloud Functions (2nd Gen) | `cloudfunctions` | yes | gRPC :5380 | `CLOUD_FUNCTIONS_EMULATOR_HOST=localhost:5380` | [guide](https://local.cloud/services/cloud-functions.md) |
 | GKE | `gke` | opt-in | gRPC :5380 · k3d :5443 | `GKE_EMULATOR_HOST=localhost:5380` | [guide](https://local.cloud/services/gke.md) |
+| Compute Engine | `compute` | yes | HTTP/REST :5380 | `COMPUTE_EMULATOR_HOST=http://localhost:5380` | [guide](https://local.cloud/services/compute-engine.md) |
 | Cloud Run | `cloudrun` | opt-in | gRPC :5380 | `CLOUD_RUN_EMULATOR_HOST=localhost:5380` | [guide](https://local.cloud/services/cloud-run.md) |
 | Secret Manager | `secretmanager` | yes | gRPC :5380 | `SECRET_MANAGER_EMULATOR_HOST=localhost:5380` | [guide](https://local.cloud/services/secret-manager.md) |
 | Cloud IAM | `cloudiam` | yes | gRPC :5380 | `IAM_EMULATOR_HOST=localhost:5380` | [guide](https://local.cloud/services/cloud-iam.md) |
@@ -100,7 +101,6 @@ Every service in the table runs locally. Firestore, GKE, and Cloud Run are opt-i
 
 Unsupported locally; use Google Cloud:
 
-- [Compute Engine](https://local.cloud/services/compute-engine.md) — unsupported
 - [Vertex AI](https://local.cloud/services/vertex-ai.md) — unsupported
 
 ## License
@@ -116,7 +116,7 @@ The proprietary Public Preview License permits individuals and organizations, in
 - LocalStack emulates AWS and Snowflake, not Google Cloud; teams on both clouds run both.
 - Google ships separate emulators for Bigtable, Datastore, Firestore, Pub/Sub and Spanner through the Google Cloud CLI, and the Firebase Local Emulator Suite for Firebase products. The Google Cloud CLI has no BigQuery or Cloud Storage emulator.
 - Single-service community emulators typically cover one Google Cloud service each, such as BigQuery or Cloud Storage; coverage and fidelity vary by project.
-- LocalCloud runs 25 Google Cloud services, including BigQuery and Cloud Storage, in one Docker container, using Google's Firestore emulator and a Spanner emulator built from Google's open-source emulator.
+- LocalCloud runs 26 Google Cloud services, including BigQuery and Cloud Storage, in one Docker container, using Google's Firestore emulator and a Spanner emulator built from Google's open-source emulator.
 - [Emulator feature comparisons](https://local.cloud/compare/emulators.md) and [LocalStack for Google Cloud](https://local.cloud/localstack-for-google-cloud.md), with sources reviewed 2026-10-05.
 
 ## Contact

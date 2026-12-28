@@ -1737,7 +1737,7 @@
     "other": "available",
     "description": "DDL statement that registers a list of Protocol Buffers message and enum types, taken from supplied descriptors, so columns and expressions can use them as PROTO and ENUM types.",
     "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types",
-    "notes": "Query/in-memory support; persistent non-NULL PROTO/ENUM writes are unavailable."
+    "notes": ""
   },
   {
     "id": "spanner-types-and-values-alter-proto-bundle",
@@ -1747,7 +1747,7 @@
     "other": "available",
     "description": "DDL statement that changes the registered proto bundle by inserting new message or enum types, updating existing ones, or deleting ones that are no longer needed.",
     "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types",
-    "notes": "Query/in-memory support; persistent non-NULL PROTO/ENUM writes are unavailable."
+    "notes": ""
   },
   {
     "id": "spanner-types-and-values-drop-proto-bundle",
@@ -1757,7 +1757,7 @@
     "other": "available",
     "description": "DDL statement that deletes the database's proto bundle and with it the registered Protocol Buffers message and enum types.",
     "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types",
-    "notes": "Query/in-memory support; persistent non-NULL PROTO/ENUM writes are unavailable."
+    "notes": ""
   },
   {
     "id": "spanner-types-and-values-proto-type",
@@ -1767,7 +1767,7 @@
     "other": "available",
     "description": "A type for values that are Protocol Buffers messages, referred to by fully qualified message name and defined through the database's proto bundle.",
     "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types#protocol_buffer_type",
-    "notes": "Query/in-memory support; persistent non-NULL PROTO/ENUM writes are unavailable."
+    "notes": ""
   },
   {
     "id": "spanner-types-and-values-enum-type",
@@ -1777,7 +1777,7 @@
     "other": "available",
     "description": "A type for Protocol Buffers enum values, which map case-sensitive string names to integer constants and are referred to by fully qualified enum name from the proto bundle.",
     "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types#enum_type",
-    "notes": "Query/in-memory support; persistent non-NULL PROTO/ENUM writes are unavailable."
+    "notes": ""
   },
   {
     "id": "spanner-types-and-values-interval-query-type",
@@ -6977,7 +6977,7 @@
     "other": "unavailable",
     "description": "Rows written by a finished read-write transaction are stored durably on multiple replicas, so later strong reads return them even after server failures or maintenance.",
     "docs": "https://docs.cloud.google.com/spanner/docs/transactions",
-    "notes": "Requires --data_dir; local LevelDB row writes are not synced against host power loss, unlike the production durability contract."
+    "notes": "Requires --data_dir; local row writes (a write-ahead log, or LevelDB in existing directories) are not synced against host power loss by default, unlike the production durability contract."
   },
   {
     "id": "spanner-emulator-specific-capabilities-schema-ddl-persistence",
@@ -7118,5 +7118,25 @@
     "description": "PostgreSQL-dialect JSONB values are stored durably in their normalized form, and reading them back returns the same JSON content.",
     "docs": "https://docs.cloud.google.com/spanner/docs/reference/postgresql/functions#jsonb",
     "notes": "Requires --data_dir; power-loss durability and type limitations remain documented."
+  },
+  {
+    "id": "spanner-emulator-specific-capabilities-persistent-non-null-proto-values",
+    "name": "Persistent non-NULL PROTO values",
+    "area": "Emulator-specific capabilities",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Non-NULL PROTO column values, serialized protocol buffer messages, are stored durably with the row and are read back as the same message.",
+    "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types#protocol_buffer_type",
+    "notes": "Requires --data_dir; power-loss durability remains documented."
+  },
+  {
+    "id": "spanner-emulator-specific-capabilities-persistent-non-null-enum-values",
+    "name": "Persistent non-NULL ENUM values",
+    "area": "Emulator-specific capabilities",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Non-NULL ENUM column values, named integer constants from a protocol buffer enum in the schema's proto bundle, are stored durably and read back unchanged.",
+    "docs": "https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-types#enum_type",
+    "notes": "Requires --data_dir; power-loss durability remains documented."
   }
 ]

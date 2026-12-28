@@ -1830,6 +1830,16 @@
     "notes": ""
   },
   {
+    "id": "bigtable-behaviors-production-compatible-multi-column-cmv-keys",
+    "name": "Production-compatible multi-column CMV keys",
+    "area": "Behaviors",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "A continuous materialized view that groups or orders by several columns stores them as one composite row key in the order listed.",
+    "docs": "https://docs.cloud.google.com/bigtable/docs/continuous-materialized-views",
+    "notes": "Emulator-specific encoding; unverified against production (needs production check)."
+  },
+  {
     "id": "bigtable-behaviors-production-compatible-hll-sketch-bytes",
     "name": "Production-compatible HLL++ sketch bytes",
     "area": "Behaviors",

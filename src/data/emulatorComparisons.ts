@@ -51,7 +51,7 @@ const definitions: ComparisonDefinition[] = [
     id: 'bigquery', slug: 'bigquery', name: 'BigQuery', engine: 'LocalCloud BigQuery',
     competitor: 'goccy BigQuery emulator', baseline: 'goccy BigQuery emulator',
     baselineUrl: 'https://github.com/goccy/bigquery-emulator/tree/cb8555bee739c794343337e8c3242b59d5d7470a',
-    summary: 'Covers ML, external tables, federation, policies, snapshots and clones alongside SQL.',
+    summary: 'Covers ML, Apache Iceberg managed tables, external tables, federation, policies, snapshots and clones alongside SQL.',
     scope: 'Full edition counts. ML.DISTANCE also works in Lite. Generative ML needs a provider. Unassessed competitor results provisionally count as unavailable.',
   },
 ];

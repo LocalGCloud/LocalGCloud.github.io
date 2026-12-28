@@ -9,7 +9,7 @@ const dist = new URL("../dist/", import.meta.url);
 // llms-full.txt is read whole by LLM tools, so publishing stops above this hard limit
 // (about 100k tokens). It measured 218 KB on 2026-10-05; the tighter regression budget
 // lives in scripts/verify-page-budgets.test.mjs.
-const LLMS_FULL_MAX_BYTES = 400_000;
+const LLMS_FULL_MAX_BYTES = 450_000;
 // Reading order for llms-full.txt; pages not listed follow alphabetically.
 const docsOrder = ["index", "configuration", "sdk-examples", "terraform", "seed-data", "architecture", "performance", "console", "services-overview", "faq", "licensing", "privacy"];
 

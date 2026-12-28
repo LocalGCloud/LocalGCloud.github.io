@@ -40,6 +40,26 @@
     "notes": ""
   },
   {
+    "id": "metadata.advanced.auto-schema-detection",
+    "name": "Auto-schema detection",
+    "area": "Metadata / Advanced",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Examines a sample of the source data when loading files or defining an external table and infers column names and types from it.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/schema-detect",
+    "notes": "Load jobs support autodetect schema inference on CSV, JSONL, and Parquet; Storage Write API validates explicit writer schemas."
+  },
+  {
+    "id": "metadata.advanced.automatic-clustering-maintenance",
+    "name": "Automatic clustering maintenance",
+    "area": "Metadata / Advanced",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Re-sorts clustered table data in the background as new rows arrive, so clustering stays effective without manual maintenance.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+    "notes": ""
+  },
+  {
     "id": "metadata.advanced.batch-loading-from-cloud-storage",
     "name": "Batch loading from Cloud Storage",
     "area": "Metadata / Advanced",
@@ -47,6 +67,16 @@
     "other": "available",
     "description": "Loads data files such as CSV, JSON, Avro, Parquet or ORC from Cloud Storage into a BigQuery table with a load job.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/loading-data-cloud-storage",
+    "notes": ""
+  },
+  {
+    "id": "metadata.advanced.batch-vs-interactive-priority",
+    "name": "Batch vs. interactive priority",
+    "area": "Metadata / Advanced",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lets a query run at interactive priority, starting as soon as possible, or at batch priority, queued until idle resources are available.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/running-queries",
     "notes": ""
   },
   {
@@ -90,6 +120,16 @@
     "notes": ""
   },
   {
+    "id": "metadata.advanced.change-data-capture-via-storage-write-api",
+    "name": "Change data capture via Storage Write API",
+    "area": "Metadata / Advanced",
+    "local": "available",
+    "other": "unknown",
+    "description": "Applies row upserts and deletes sent through the Storage Write API, using a change type column, so a table stays in sync with a source.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/change-data-capture",
+    "notes": ""
+  },
+  {
     "id": "metadata.advanced.changes",
     "name": "CHANGES",
     "area": "Metadata / Advanced",
@@ -98,6 +138,16 @@
     "description": "Table function that returns the rows inserted, updated or deleted in a table during a given time range, with extra columns for the change type and change timestamp.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/time-series-functions",
     "notes": ""
+  },
+  {
+    "id": "metadata.advanced.cluster-pruning",
+    "name": "Cluster pruning",
+    "area": "Metadata / Advanced",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Skips storage blocks of a clustered table that cannot match a filter on the clustering columns, so queries scan fewer bytes.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+    "notes": "Stores CLUSTER BY metadata and executes sorted scans via DuckDB without distributed block pruning statistics."
   },
   {
     "id": "metadata.advanced.clustered-tables-up-to-4-columns",
@@ -128,6 +178,16 @@
     "description": "Restricts who can read individual columns by attaching policy tags from a taxonomy, which are then checked against IAM permissions.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
     "notes": "Taxonomy import/export and cross-location taxonomy replication are not served; custom masking routines do not apply to leaf fields nested in repeated records, and direct data policies do not attach to repeated fields."
+  },
+  {
+    "id": "metadata.advanced.copy-tables-between-datasets-projects",
+    "name": "Copy tables between datasets/projects",
+    "area": "Metadata / Advanced",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Copies a table's data and schema into another table in the same or a different dataset or project using a copy job.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/managing-tables#copy-table",
+    "notes": ""
   },
   {
     "id": "metadata.advanced.create-table-as-clone-of",
@@ -330,6 +390,16 @@
     "notes": ""
   },
   {
+    "id": "metadata.advanced.metadata-caching",
+    "name": "Metadata caching",
+    "area": "Metadata / Advanced",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Caches file and partition metadata for external or BigLake tables so queries avoid listing Cloud Storage objects, within a chosen staleness limit.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/metadata-caching-external-tables",
+    "notes": ""
+  },
+  {
     "id": "metadata.advanced.ml-transform",
     "name": "ML.TRANSFORM",
     "area": "Metadata / Advanced",
@@ -350,6 +420,26 @@
     "notes": "ObjectRef functions (OBJ.MAKE_REF, OBJ.FETCH_METADATA, OBJ.GET_ACCESS_URL, OBJ.GET_READ_URL) and the EXTERNAL_OBJECT_TRANSFORM table function are missing ('Function not found'), so object contents cannot be read or signed through SQL; source URIs must be gs:// with * wildcards only (no [ ] patterns) and a table lists at most 10,000 objects; metadata caching options are not served."
   },
   {
+    "id": "metadata.advanced.partition-pruning",
+    "name": "Partition pruning",
+    "area": "Metadata / Advanced",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Skips partitions that cannot match a filter on the partitioning column so a query reads and is billed for less data.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables",
+    "notes": "Enforces require_partition_filter predicates, tracks partition metadata/sizes, and pushes filters into DuckDB execution."
+  },
+  {
+    "id": "metadata.advanced.path-finding",
+    "name": "Path finding",
+    "area": "Metadata / Advanced",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Finds chains of connected nodes and edges in a property graph, including paths of variable length, using MATCH inside GRAPH_TABLE.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/graph-sql-queries",
+    "notes": ""
+  },
+  {
     "id": "metadata.advanced.pseudo-columns-partitiontime-partitiondate",
     "name": "Pseudo-columns: PARTITIONTIME, PARTITIONDATE",
     "area": "Metadata / Advanced",
@@ -368,6 +458,16 @@
     "description": "Reads a table's earlier state from within the time travel window, which covers up to the past seven days.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/time-travel",
     "notes": ""
+  },
+  {
+    "id": "metadata.advanced.query-plan-explain",
+    "name": "Query plan / explain",
+    "area": "Metadata / Advanced",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Shows the stages of a query job with their timings and the rows and bytes each stage reads and writes, to help find slow steps.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/query-plan-explanation",
+    "notes": "managed-control-plane:Publishes timeline stages and queryPlan in completed query job statistics locally without BigQuery distributed slot telemetry."
   },
   {
     "id": "metadata.advanced.range-partitioning-int64",
@@ -420,6 +520,16 @@
     "notes": ""
   },
   {
+    "id": "metadata.advanced.select-where-aggregate-order-by-limit-extend-set-rename",
+    "name": "|> SELECT, |> WHERE, |> AGGREGATE, |> ORDER BY, |> LIMIT, |> EXTEND, |> SET, |> RENAME",
+    "area": "Metadata / Advanced",
+    "local": "available",
+    "other": "unknown",
+    "description": "The pipe operators that add one step to a query: select columns, filter rows, aggregate, order, limit, add columns, replace values or rename columns.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/pipe-syntax",
+    "notes": ""
+  },
+  {
     "id": "metadata.advanced.session-user",
     "name": "SESSION_USER()",
     "area": "Metadata / Advanced",
@@ -427,6 +537,16 @@
     "other": "unknown",
     "description": "Returns the email address of the user who is running the current query.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/security_functions#session_user",
+    "notes": ""
+  },
+  {
+    "id": "metadata.advanced.stream-to-stream-joins",
+    "name": "Stream-to-stream joins",
+    "area": "Metadata / Advanced",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Joins rows from two or more continuously arriving tables in a continuous query, matching events that fall within a time interval of each other.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/continuous-query-joins",
     "notes": ""
   },
   {
@@ -480,6 +600,16 @@
     "notes": ""
   },
   {
+    "id": "metadata.advanced.windowed-aggregations-over-streams",
+    "name": "Windowed aggregations over streams",
+    "area": "Metadata / Advanced",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Groups rows of a continuously arriving table into time windows, such as fixed tumbling intervals, so a continuous query can aggregate each window.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/window-aggregations",
+    "notes": ""
+  },
+  {
     "id": "metadata.advanced.write-disposition-writetruncate-writeappend-writeempty",
     "name": "Write disposition: WRITETRUNCATE, WRITEAPPEND, WRITEEMPTY",
     "area": "Metadata / Advanced",
@@ -523,11 +653,21 @@
     "id": "metadata.enterprise.change-data-capture-cdc",
     "name": "Change Data Capture (CDC)",
     "area": "Metadata / Enterprise",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Captures row-level inserts, updates and deletes from a source and applies them to a BigQuery table so the table mirrors its source.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/change-data-capture",
-    "notes": ""
+    "notes": "Supported via Storage Write API AppendRows (_CHANGE_TYPE and _CHANGE_SEQUENCE_NUMBER) on PRIMARY KEY tables."
+  },
+  {
+    "id": "metadata.enterprise.cmek-customer-managed-encryption",
+    "name": "CMEK (customer-managed encryption)",
+    "area": "Metadata / Enterprise",
+    "local": "limited",
+    "other": "unavailable",
+    "description": "Encrypts BigQuery data with encryption keys that you control in Cloud KMS instead of Google-managed keys.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption",
+    "notes": "Full edition only (the lite edition answers 400 invalidQuery); managed-encryption:Stores kmsKeyName metadata, inherits dataset default_kms_key_name onto created tables, validates against optional CLOUD_KMS_EMULATOR_HOST, and encrypts ML artifacts via Tink; DuckDB files on disk remain unencrypted."
   },
   {
     "id": "metadata.enterprise.column-default-values",
@@ -687,7 +827,7 @@
     "other": "unknown",
     "description": "Lets a STRING, BYTES, NUMERIC or BIGNUMERIC column declare a maximum length, or a precision and scale such as NUMERIC(10, 2).",
     "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-types#parameterized_decimal_type",
-    "notes": "DDL refuses parameterized types inside ARRAY or STRUCT column types ('Parameterized types inside ARRAY or STRUCT column schemas') and refuses repeated NUMERIC/BIGNUMERIC columns such as ARRAY<NUMERIC>, which BigQuery accepts; such schemas can only be declared through tables.insert."
+    "notes": "DDL refuses repeated NUMERIC/BIGNUMERIC columns such as ARRAY<NUMERIC(5, 2)>, which BigQuery accepts; such schemas can only be declared through tables.insert."
   },
   {
     "id": "metadata.enterprise.remote-functions",
@@ -820,6 +960,26 @@
     "notes": ""
   },
   {
+    "id": "metadata.information-schema.assignments-by-folder",
+    "name": "ASSIGNMENTS_BY_FOLDER",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lists the reservation assignments that apply to a folder, showing which reservation serves the jobs of that folder and for which job type.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.assignments-by-organization",
+    "name": "ASSIGNMENTS_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lists the reservation assignments made across an organization, showing which reservations serve which projects, folders or the organization.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
     "id": "metadata.information-schema.assignments-by-project",
     "name": "ASSIGNMENTS_BY_PROJECT",
     "area": "Metadata / INFORMATION_SCHEMA",
@@ -833,7 +993,7 @@
     "id": "metadata.information-schema.bi-capacities",
     "name": "BI_CAPACITIES",
     "area": "Metadata / INFORMATION_SCHEMA",
-    "local": "unavailable",
+    "local": "available",
     "other": "unknown",
     "description": "Shows the BI Engine capacity configured for a project, including its size and any preferred tables.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
@@ -880,6 +1040,16 @@
     "notes": "A dataset or region that holds an external table (or a table with no canonical local schema) refuses the whole view instead of listing its columns."
   },
   {
+    "id": "metadata.information-schema.connections",
+    "name": "CONNECTIONS",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "available",
+    "other": "unknown",
+    "description": "Lists the external data connections defined in a project, such as those to Cloud SQL, Spanner or Cloud Storage.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
     "id": "metadata.information-schema.constraint-column-usage",
     "name": "CONSTRAINT_COLUMN_USAGE",
     "area": "Metadata / INFORMATION_SCHEMA",
@@ -897,6 +1067,26 @@
     "other": "unknown",
     "description": "Lists the configuration options in effect for a project, whether they were set on the project itself or inherited from its organization.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-effective-project-options",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.jobs-by-folder",
+    "name": "JOBS_BY_FOLDER",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lists the jobs submitted in the projects of a parent folder, with job type, state, bytes processed and slot usage.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.jobs-by-organization",
+    "name": "JOBS_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lists the jobs submitted in every project of an organization, with job type, state, bytes processed and slot usage.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
     "notes": ""
   },
   {
@@ -927,6 +1117,26 @@
     "other": "unknown",
     "description": "Shows job resource use, such as slot consumption, broken into time slices for jobs in the current project.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-jobs-timeline",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.jobs-timeline-by-folder",
+    "name": "JOBS_TIMELINE_BY_FOLDER",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Shows job resource use, such as slot consumption, broken into time slices for jobs in the projects of a parent folder.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.jobs-timeline-by-organization",
+    "name": "JOBS_TIMELINE_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Shows job resource use, such as slot consumption, broken into time slices for jobs across an organization.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
     "notes": ""
   },
   {
@@ -1000,6 +1210,26 @@
     "notes": ""
   },
   {
+    "id": "metadata.information-schema.reservations-by-folder",
+    "name": "RESERVATIONS_BY_FOLDER",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lists the current reservations of the projects in a parent folder, which are pools of slots, with their capacity.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.reservations-by-organization",
+    "name": "RESERVATIONS_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Lists the current reservations across an organization, which are pools of slots, with their capacity and edition.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
     "id": "metadata.information-schema.reservations-by-project",
     "name": "RESERVATIONS_BY_PROJECT",
     "area": "Metadata / INFORMATION_SCHEMA",
@@ -1070,6 +1300,16 @@
     "notes": ""
   },
   {
+    "id": "metadata.information-schema.sessions",
+    "name": "SESSIONS",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "available",
+    "other": "unknown",
+    "description": "Lists sessions with each one's identifier, owner and creation and expiration times, and whether the session is still active.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
     "id": "metadata.information-schema.sessions-by-project",
     "name": "SESSIONS_BY_PROJECT",
     "area": "Metadata / INFORMATION_SCHEMA",
@@ -1093,21 +1333,41 @@
     "id": "metadata.information-schema.streaming-timeline",
     "name": "STREAMING_TIMELINE",
     "area": "Metadata / INFORMATION_SCHEMA",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Reports streaming ingestion activity per minute for tables, such as request and row counts and any error codes.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-streaming",
+    "notes": "Local STREAMING_TIMELINE reports local insertAll and Storage Write API request counters from __streaming_timeline."
+  },
+  {
+    "id": "metadata.information-schema.streaming-timeline-by-folder",
+    "name": "STREAMING_TIMELINE_BY_FOLDER",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Reports streaming ingestion activity per minute for tables in the projects of a parent folder, such as request and row counts.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.streaming-timeline-by-organization",
+    "name": "STREAMING_TIMELINE_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Reports streaming ingestion activity per minute for tables across an organization, such as request and row counts.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
     "notes": ""
   },
   {
     "id": "metadata.information-schema.streaming-timeline-by-project",
     "name": "STREAMING_TIMELINE_BY_PROJECT",
     "area": "Metadata / INFORMATION_SCHEMA",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Reports streaming ingestion activity per minute for tables in a project, such as request and row counts and any error codes.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-streaming",
-    "notes": ""
+    "notes": "Local STREAMING_TIMELINE_BY_PROJECT reports local insertAll and Storage Write API request counters from __streaming_timeline."
   },
   {
     "id": "metadata.information-schema.table-constraints",
@@ -1146,6 +1406,46 @@
     "local": "available",
     "other": "unknown",
     "description": "Reports current storage use of tables and materialized views in a project, including live, long-term and time travel bytes.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.table-storage-by-organization",
+    "name": "TABLE_STORAGE_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Reports current storage use of tables and materialized views across an organization, including live, long-term and time travel bytes.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.table-storage-usage-timeline-by-folder",
+    "name": "TABLE_STORAGE_USAGE_TIMELINE_BY_FOLDER",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Shows day-by-day storage usage history for the tables in the projects of a parent folder.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.table-storage-usage-timeline-by-organization",
+    "name": "TABLE_STORAGE_USAGE_TIMELINE_BY_ORGANIZATION",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Shows day-by-day storage usage history for the tables across an organization.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
+    "notes": ""
+  },
+  {
+    "id": "metadata.information-schema.table-storage-usage-timeline-by-project",
+    "name": "TABLE_STORAGE_USAGE_TIMELINE_BY_PROJECT",
+    "area": "Metadata / INFORMATION_SCHEMA",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Shows day-by-day storage usage history for the tables in a project.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/information-schema-intro",
     "notes": ""
   },
@@ -1307,6 +1607,16 @@
     "other": "available",
     "description": "Requests that a running job be cancelled; the call returns at once and the caller polls the job to see whether cancellation completed.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/cancel",
+    "notes": ""
+  },
+  {
+    "id": "rest_v2.jobs.jobs-delete",
+    "name": "jobs.delete",
+    "area": "REST API / Jobs",
+    "local": "available",
+    "other": "available",
+    "description": "Requests deletion of a job's metadata from the project's job history; deleting a parent job also deletes its child jobs' metadata.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/delete",
     "notes": ""
   },
   {
@@ -2820,6 +3130,16 @@
     "notes": "Full edition only (the lite edition answers 400 invalidQuery)."
   },
   {
+    "id": "sql.ddl.as-select",
+    "name": "AS SELECT",
+    "area": "SQL / DDL",
+    "local": "available",
+    "other": "unknown",
+    "description": "Supplies a SELECT query as the source data, for example the prompt and label columns for tuning a remote model or the rows of a new table.",
+    "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-remote-model-tuned#as_select",
+    "notes": ""
+  },
+  {
     "id": "sql.ddl.assignment-option-list",
     "name": "assignment_option_list",
     "area": "SQL / DDL",
@@ -3047,7 +3367,7 @@
     "other": "unknown",
     "description": "Lists the columns of a new table, each with a data type and optional NOT NULL, DEFAULT, key and column option clauses.",
     "docs": "https://cloud.google.com/bigquery/docs/default-values",
-    "notes": "INTERVAL columns, nested or repeated JSON and GEOGRAPHY columns, and repeated NUMERIC/BIGNUMERIC columns are refused; NOT NULL on nested STRUCT fields is refused; parameterized types inside ARRAY or STRUCT are refused."
+    "notes": "INTERVAL columns, nested or repeated JSON and GEOGRAPHY columns, and repeated NUMERIC/BIGNUMERIC columns are refused; STRING(MAX), BYTES(MAX) and BIGNUMERIC(MAX) are refused; a STRUCT field keeps only the description option."
   },
   {
     "id": "sql.ddl.column-option-list",
@@ -3173,7 +3493,7 @@
     "id": "sql.ddl.create-external-schema",
     "name": "CREATE EXTERNAL SCHEMA",
     "area": "SQL / DDL",
-    "local": "unavailable",
+    "local": "available",
     "other": "unknown",
     "description": "Creates a federated dataset, a dataset-level link between BigQuery and an external data source such as AWS Glue or Spanner.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_schema_statement",
@@ -3953,11 +4273,11 @@
     "id": "sql.ddl.external-schema-option-list",
     "name": "external_schema_option_list",
     "area": "SQL / DDL",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Settings for a federated dataset: its description, friendly name, location and the external source it points to.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#external_schema_option_list",
-    "notes": ""
+    "notes": "CREATE EXTERNAL SCHEMA accepts location, default_kms_key_name, max_time_travel_hours, and external_source options."
   },
   {
     "id": "sql.ddl.external-table-option-list",
@@ -4053,11 +4373,11 @@
     "id": "sql.ddl.grant-revoke",
     "name": "GRANT / REVOKE",
     "area": "SQL / DDL",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Statements that give roles on BigQuery resources to users, groups and other principals, and take those roles away again.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language",
-    "notes": ""
+    "notes": "managed-authorization:Updates local IAM policy bindings and enforces local authorization without Cloud IAM identity verification."
   },
   {
     "id": "sql.ddl.hidden-units",
@@ -4093,11 +4413,11 @@
     "id": "sql.ddl.holiday-region",
     "name": "HOLIDAY_REGION",
     "area": "SQL / DDL",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Names one or more holiday regions whose holidays are modeled as an effect in a time series model; holiday modeling is off by default.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-time-series#holiday_region",
-    "notes": ""
+    "notes": "Full edition only (the lite edition answers 400 invalidQuery); Supports US, GB, CA, AU, DE, FR, JP, IN, BR, NA, EMEA, JAPAC, LAC, and GLOBAL calendars with CamelCase names; unsupported region codes are refused."
   },
   {
     "id": "sql.ddl.holiday-statement",
@@ -4158,6 +4478,16 @@
     "description": "Gives the Hugging Face user access token needed to deploy a gated or private model; the token needs read scope or broader.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-remote-model-open#hugging-face-token",
     "notes": ""
+  },
+  {
+    "id": "sql.ddl.iceberg-managed-tables",
+    "name": "Iceberg managed tables (CREATE TABLE WITH CONNECTION)",
+    "area": "SQL / DDL",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Creates a table that BigQuery manages but stores as Parquet files in Apache Iceberg format in your own Cloud Storage bucket, through a connection.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/iceberg-tables",
+    "notes": "APPENDS, format version 3, partitioning, clustering, schema changes, key constraints, customer-managed keys, WITH CONNECTION DEFAULT, tabledata.insertAll, the Storage Write and Read APIs and continuous queries are not implemented and are refused by name; Google documents EXPORT TABLE METADATA by an example only, so its permission, the snapshots an export lists and what becomes of old exports are the emulator's choices; Spark cannot read a table with a TIME column; managed-identity:the connection's service account is not used or checked against the bucket: Cloud Storage access uses the emulator's own client."
   },
   {
     "id": "sql.ddl.in-out-inout-parameters",
@@ -4323,11 +4653,11 @@
     "id": "sql.ddl.language-python",
     "name": "LANGUAGE python",
     "area": "SQL / DDL",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "Declares that the body of a user-defined function is written in Python, run with a chosen runtime version and entry point.",
     "docs": "https://cloud.google.com/bigquery/docs/user-defined-functions-python",
-    "notes": ""
+    "notes": "managed-control-plane:Python scalar UDFs are disabled by default (enable_python_udfs=false) and run in-process under a restricted AST sandbox when opted in; managed-identity:WITH CONNECTION is stored and checked at creation and at each call, but the sandbox has no network and admits only bundled standard-library modules, so code cannot use the connection's service account."
   },
   {
     "id": "sql.ddl.learn-rate",
@@ -4803,11 +5133,11 @@
     "id": "sql.ddl.privacy-policy",
     "name": "privacy_policy",
     "area": "SQL / DDL",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "View option that sets an analysis rule, such as an aggregation threshold policy requiring a minimum number of distinct privacy units behind each result row.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#privacy_policy",
-    "notes": ""
+    "notes": "Enforces view-only privacy_policy for aggregation_threshold_policy, differential_privacy_policy, and JOIN_NOT_REQUIRED/JOIN_BLOCKED/JOIN_NOT_ALLOWED join_restriction_policy; table privacy_policy and JOIN_ALL/JOIN_ANY are refused."
   },
   {
     "id": "sql.ddl.procedure-option-list",
@@ -5008,6 +5338,16 @@
     "description": "Settings for a new table snapshot, such as expiration time, friendly name, description and labels.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#snapshot_option_list",
     "notes": ""
+  },
+  {
+    "id": "sql.ddl.spark-stored-procedures",
+    "name": "CREATE PROCEDURE for Apache Spark",
+    "area": "SQL / DDL",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Creates a stored procedure that runs PySpark, Java or Scala code on Apache Spark through a Spark connection, started with CALL.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/spark-procedures",
+    "notes": "external-production-service:the emulator has no Spark runtime, so the definition is stored, not executed, and CALL fails with an error that says so; a Spark procedure cannot be created through REST routines.insert, and of the unsupported Spark properties only spark.yarn.* is refused."
   },
   {
     "id": "sql.ddl.speech-recognizer",
@@ -6073,11 +6413,11 @@
     "id": "sql.external.bigtable",
     "name": "Bigtable",
     "area": "SQL / External",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "A Cloud Bigtable table queried in place as an external table, with its column families and columns mapped to BigQuery columns.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/external-data-sources",
-    "notes": ""
+    "notes": "external-production-service:Reads Cloud Bigtable external tables against configured BIGTABLE_EMULATOR_HOST."
   },
   {
     "id": "sql.external.csv",
@@ -6123,11 +6463,11 @@
     "id": "sql.external.google-sheets",
     "name": "Google Sheets",
     "area": "SQL / External",
-    "local": "unavailable",
+    "local": "limited",
     "other": "unknown",
     "description": "A Google Sheets spreadsheet queried in place as an external table, optionally limited to a sheet range and with a number of leading rows skipped.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/external-data-sources",
-    "notes": ""
+    "notes": "external-production-service:Reads Google Sheets external tables via SHEETS_EMULATOR_HOST / Sheets REST v4 API rather than live OAuth Google Docs."
   },
   {
     "id": "sql.external.hive-partitioning",
@@ -7103,27 +7443,27 @@
     "id": "sql.function.dlp-deterministic-decrypt",
     "name": "DLP_DETERMINISTIC_DECRYPT",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "limited",
     "other": "available",
     "description": "Decrypts a string made by DLP deterministic encryption, using a data key derived from a key chain and an optional context, and returns the plaintext as a STRING.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/dlp_functions#dlp_deterministic_decrypt",
-    "notes": ""
+    "notes": "managed-encryption:Uses local Tink DAEAD / AES-SIV with local KMS keyset mapping rather than live Cloud KMS/DLP service."
   },
   {
     "id": "sql.function.dlp-deterministic-encrypt",
     "name": "DLP_DETERMINISTIC_ENCRYPT",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "limited",
     "other": "available",
     "description": "Encrypts a string deterministically with a data key derived from a key chain and an optional context, can prepend a surrogate string, and returns the result as a STRING.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/dlp_functions#dlp_deterministic_encrypt",
-    "notes": ""
+    "notes": "managed-encryption:Uses local Tink DAEAD / AES-SIV with local KMS keyset mapping rather than live Cloud KMS/DLP service."
   },
   {
     "id": "sql.function.dlp-key-chain",
     "name": "DLP_KEY_CHAIN",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "available",
     "other": "available",
     "description": "Builds the key argument for the DLP deterministic functions from a Cloud KMS key name and a wrapped key, so queries do not contain plaintext keys.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/dlp_functions#dlp_key_chain",
@@ -7197,6 +7537,16 @@
     "other": "available",
     "description": "Returns e raised to the power of a number, the natural exponential, and raises an error if the result overflows.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/mathematical_functions#exp",
+    "notes": ""
+  },
+  {
+    "id": "sql.function.external-object-transform",
+    "name": "EXTERNAL_OBJECT_TRANSFORM",
+    "area": "SQL / Functions",
+    "local": "available",
+    "other": "unavailable",
+    "description": "Table function that takes an object table and returns it with extra columns for each object, such as time-limited read-only access links to the stored objects.",
+    "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/table-functions-built-in#external_object_transform",
     "notes": ""
   },
   {
@@ -8493,7 +8843,7 @@
     "id": "sql.function.obj-fetch-metadata",
     "name": "OBJ.FETCH_METADATA",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "available",
     "other": "available",
     "description": "Fetches Cloud Storage metadata for an ObjectRef value that has only its URI set and returns a fully populated ObjectRef value.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/objectref_functions#objfetch_metadata",
@@ -8503,7 +8853,7 @@
     "id": "sql.function.obj-get-access-url",
     "name": "OBJ.GET_ACCESS_URL",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "available",
     "other": "available",
     "description": "Takes an ObjectRef and an access mode, read or read-write, and returns a JSON value with the object reference and time-limited access URLs for the Cloud Storage object.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/objectref_functions#objget_access_url",
@@ -8513,7 +8863,7 @@
     "id": "sql.function.obj-get-read-url",
     "name": "OBJ.GET_READ_URL",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "available",
     "other": "available",
     "description": "Takes an ObjectRef and returns a struct holding a time-limited read URL for the Cloud Storage object, plus a status field that carries any error message.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/objectref_functions#objget_read_url",
@@ -8523,7 +8873,7 @@
     "id": "sql.function.obj-make-ref",
     "name": "OBJ.MAKE_REF",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "available",
     "other": "available",
     "description": "Creates an ObjectRef value that points to a Cloud Storage object from its URI, optionally with a connection authorizer, a version and metadata.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/objectref_functions#objmake_ref",
@@ -10413,11 +10763,11 @@
     "id": "sql.function.vector-index-statistics",
     "name": "VECTOR_INDEX.STATISTICS",
     "area": "SQL / Functions",
-    "local": "unavailable",
+    "local": "limited",
     "other": "available",
     "description": "Takes the name of a table that has a vector index and returns a FLOAT64 value showing how far the table data has drifted since the index was trained, to help decide when to rebuild it.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/vectorindex_functions#vector_indexstatistics",
-    "notes": ""
+    "notes": "The drift score is always NULL because VECTOR_SEARCH is exact and a local index is never trained; the result column is named drift_score because the reference names none."
   },
   {
     "id": "sql.function.vector-search",
@@ -10457,6 +10807,16 @@
     "other": "unknown",
     "description": "A prefix on its own line before a query that makes BigQuery run it as legacy SQL, the older dialect, instead of GoogleSQL.",
     "docs": "https://docs.cloud.google.com/bigquery/docs/reference/legacy-sql",
+    "notes": ""
+  },
+  {
+    "id": "sql.hints.standardsql",
+    "name": "#standardSQL",
+    "area": "SQL / Hints",
+    "local": "available",
+    "other": "unknown",
+    "description": "A prefix on its own line before a query that makes BigQuery run it as GoogleSQL, the current standard SQL dialect.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax",
     "notes": ""
   },
   {
@@ -11200,6 +11560,16 @@
     "notes": ""
   },
   {
+    "id": "sql.other-dql-features.with-connection",
+    "name": "WITH CONNECTION",
+    "area": "SQL / Other DQL features",
+    "local": "limited",
+    "other": "unknown",
+    "description": "A clause that names a BigQuery connection whose credentials are used to reach an outside system, as in external tables, remote functions, LOAD DATA and EXPORT DATA.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax",
+    "notes": "CREATE TABLE ... WITH CONNECTION creates an Iceberg managed table with the limits of sql.ddl.iceberg-managed-tables; WITH CONNECTION DEFAULT is refused in every statement; EXPORT DATA with a connection does not write to Amazon S3, Azure Blob Storage or AlloyDB; stored procedures for Apache Spark keep their connection but do not run; managed-identity:the connection's service account is never used: Cloud Storage reads and writes use the emulator's own client, and Python UDFs run without network access."
+  },
+  {
     "id": "sql.parameterized-queries.capability",
     "name": "?",
     "area": "SQL / Parameterized Queries",
@@ -11218,6 +11588,16 @@
     "description": "A named query parameter written as @ followed by a name, whose typed value is supplied separately from the SQL text; it cannot stand in for identifiers or table names.",
     "docs": "https://cloud.google.com/bigquery/docs/parameterized-queries",
     "notes": "RANGE parameters are refused; TIMESTAMP values with a named time zone other than UTC or Etc/UTC are refused."
+  },
+  {
+    "id": "sql.parameterized-queries.prior",
+    "name": "PRIOR",
+    "area": "SQL / Parameterized Queries",
+    "local": "unavailable",
+    "other": "unknown",
+    "description": "Refers to a value from the parent row when a hierarchical, parent-child query walks a tree; in BigQuery such traversals are written with recursive WITH queries.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax",
+    "notes": ""
   },
   {
     "id": "sql.pipe-syntax.pipe-first-query-style",
@@ -12200,6 +12580,16 @@
     "notes": ""
   },
   {
+    "id": "sql.select.select-except-select-replace",
+    "name": "SELECT  EXCEPT(...) / SELECT  REPLACE(...)",
+    "area": "SQL / SELECT",
+    "local": "available",
+    "other": "unknown",
+    "description": "Star modifiers: EXCEPT drops the listed columns from the output, and REPLACE swaps listed columns for new expressions while keeping their names and positions.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax",
+    "notes": ""
+  },
+  {
     "id": "sql.select.select-expression",
     "name": "SELECT expression",
     "area": "SQL / SELECT",
@@ -12997,6 +13387,16 @@
     "other": "unknown",
     "description": "Do-until style loop: the body executes at least once and repeats until the condition after UNTIL is TRUE.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#repeat",
+    "notes": ""
+  },
+  {
+    "id": "sql.scripting-procedural.return-value",
+    "name": "RETURN value;",
+    "area": "SQL / Scripting",
+    "local": "available",
+    "other": "unknown",
+    "description": "Stops execution of the current script immediately, so no later statements run.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax",
     "notes": ""
   },
   {
@@ -14073,7 +14473,7 @@
     "id": "storage_read_v1.bigquery-storage-read-api.snapshot-timestamp-based-reading-time-travel",
     "name": "Snapshot/timestamp-based reading (time travel)",
     "area": "Storage Read API",
-    "local": "unavailable",
+    "local": "available",
     "other": "unknown",
     "description": "Creates a read session that reads a table as it was at a given snapshot time, so all streams see one consistent view of the data.",
     "docs": "https://cloud.google.com/bigquery/docs/reference/storage",
@@ -14110,6 +14510,26 @@
     "notes": ""
   },
   {
+    "id": "storage_write_v1.bigquery-storage-write-api.change-data-capture-cdc-ingestion",
+    "name": "Change Data Capture (CDC) ingestion",
+    "area": "Storage Write API",
+    "local": "available",
+    "other": "unknown",
+    "description": "Writes row changes, upserts and deletes, through the write API using a change type column, so a table stays in step with its source.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/storage/rpc/google.cloud.bigquery.storage.v1",
+    "notes": ""
+  },
+  {
+    "id": "storage_write_v1.bigquery-storage-write-api.default-value-support",
+    "name": "Default value support",
+    "area": "Storage Write API",
+    "local": "available",
+    "other": "unknown",
+    "description": "Lets appended rows leave columns out and have the table's default values filled in, controlled by missing value interpretation settings.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/reference/storage/rpc/google.cloud.bigquery.storage.v1",
+    "notes": ""
+  },
+  {
     "id": "storage_write_v1.bigquery-storage-write-api.protocol-buffer-or-arrow-serialization",
     "name": "Protocol Buffer or Arrow serialization",
     "area": "Storage Write API",
@@ -14118,6 +14538,16 @@
     "description": "Appends rows to a write stream as protocol buffer messages or Arrow record batches, together with the schema that describes them.",
     "docs": "https://cloud.google.com/bigquery/docs/write-api",
     "notes": ""
+  },
+  {
+    "id": "storage_write_v1.bigquery-storage-write-api.schema-auto-detection",
+    "name": "Schema auto-detection",
+    "area": "Storage Write API",
+    "local": "limited",
+    "other": "unknown",
+    "description": "Infers column names and data types from input data rather than requiring an explicit schema.",
+    "docs": "https://docs.cloud.google.com/bigquery/docs/schema-detect",
+    "notes": "Storage Write API requires an explicit Protobuf or Arrow writer schema per stream and rejects unmapped extra fields with SCHEMA_MISMATCH_EXTRA_FIELD."
   },
   {
     "id": "storage_write_v1.bigquery-storage-write-api.stream-types-committed-pending-buffered",

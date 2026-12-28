@@ -12,6 +12,7 @@ export const categorySummaries = {
     'HMAC signing': 'Authenticate requests and validate signed URL expiration.',
     'Pub/Sub notifications': 'Configure storage events delivered to Pub/Sub.',
     'Folders and managed folders': 'Organize objects and manage folder access.',
+    'Anywhere Cache and Rapid Cache': 'Manage Anywhere Cache and Rapid Cache instance metadata and state transitions.',
     'Current Storage v2 gRPC operations': 'Manage buckets and objects over Storage v2 gRPC.',
   },
   firestore: {

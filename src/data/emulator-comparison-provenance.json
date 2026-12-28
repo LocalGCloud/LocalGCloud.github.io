@@ -1,49 +1,49 @@
 {
   "gcs": {
     "repository": "localcloud-fake-gcs-server",
-    "revision": "212f1f09434f74c344194ba98c88bb68ed4464bc",
+    "revision": "53eae057e5f736207efcc73062040a379e92a601",
     "reviewed": "2026-10-23",
     "documents": [
       {
         "path": "docs/upstream-comparison.md",
-        "commit": "d41f2b7d8f071afb51501d0b5734d2061c44334d",
-        "sha256": "46ee7f92c0f5e62583b31e4e04fefb6b0c0388ac525dca2cce77a3d49032e5d4"
+        "commit": "ac159983b958040607f628301c671a44849c93e7",
+        "sha256": "ebcf058919de9f99c6863ec79c5a51d66b529d1b79b540581aa06f5e41cd7f31"
       }
     ],
     "documented": {
-      "rows": 228,
+      "rows": 288,
       "other": {
-        "available": 69,
-        "limited": 31,
-        "unavailable": 128
+        "available": 70,
+        "limited": 33,
+        "unavailable": 185
       },
       "local": {
-        "available": 223,
-        "limited": 4,
-        "unavailable": 1
+        "available": 274,
+        "limited": 14,
+        "unavailable": 0
       }
     },
     "hidden": {
       "unassessed": 0,
-      "unavailable": 1,
+      "unavailable": 0,
       "repeated": 0
     },
     "sharedDescriptions": []
   },
   "firestore": {
     "repository": "firestore-go",
-    "revision": "e5f0b23ac597621bece7a8d7b3f5cd7c03b8d0bf",
+    "revision": "ea4b370f2528880ac509d6c81c9f5a95180d22ff",
     "reviewed": "2026-11-03",
     "documents": [
       {
         "path": "docs/emulator-comparison.md",
-        "commit": "c02dc6b641635bdad27ea09bbed77e17665f4c3e",
-        "sha256": "428e1c5ac6d02b6a7d09266e19cc090cef29719a906801d7011d3969fb8b09d7"
+        "commit": "6567bed2cf2b7259d6d05a18fbe7ba9480a5d682",
+        "sha256": "783ef963710865984ceb62d9ec0e851c7d373e842aeb9b9f2342ab053f94dbef"
       },
       {
         "path": "docs/emulator-comparison-metrics.md",
-        "commit": "e5f0b23ac597621bece7a8d7b3f5cd7c03b8d0bf",
-        "sha256": "cec94e058523ca155abdd707598f3ba747a1f1d553dda6d585c776be82b0c775"
+        "commit": "6567bed2cf2b7259d6d05a18fbe7ba9480a5d682",
+        "sha256": "69872ace393b55fff645b0354ee405185ebcb4f8dc1e7adb153138f704b936f2"
       }
     ],
     "documented": {
@@ -86,22 +86,22 @@
   },
   "bigtable": {
     "repository": "little_bigtable",
-    "revision": "75c68e19267aaa5d4381fd6a7758ea1f77d16bac",
+    "revision": "ee22e26c28f47294ed5fc3cbf45c823b92bbe178",
     "reviewed": "2026-10-20",
     "documents": [
       {
         "path": "EMULATOR_COMPARISON.md",
-        "commit": "c3ab5799e9ac3a5da5d5c0bd51843cbc56e89d8d",
-        "sha256": "bfaf90167320b58d62284917b40edd4c5220b124fa7138c7cf7e8b5a12e4eed4"
+        "commit": "134e380f3a1a7e505a78fa064cd5344e82c61f36",
+        "sha256": "35108d231d83a271d9c3e7cff570a331e57715913339cf7b0d0e59f65b947227"
       }
     ],
     "documented": {
       "rows": 494,
       "local": {
         "available": 415,
-        "limited": 67,
+        "limited": 68,
         "unavailable": 11,
-        "unknown": 1
+        "unknown": 0
       },
       "other": {
         "available": 41,
@@ -111,7 +111,7 @@
       }
     },
     "hidden": {
-      "unassessed": 1,
+      "unassessed": 0,
       "unavailable": 11,
       "repeated": 0
     },
@@ -119,13 +119,13 @@
   },
   "spanner": {
     "repository": "cloud-spanner-emulator",
-    "revision": "289e4139abe545497370de484d13ba9bf8a4699b",
+    "revision": "8958ba30de556a860158cab48bc7e24d3c64f747",
     "reviewed": "2026-10-25",
     "documents": [
       {
         "path": "docs/emulator-comparison.md",
-        "commit": "25c030db7d220feabc55328c23c6ad3a5a90f37a",
-        "sha256": "58b01715475dc68e9c0ef41a10cb43fa092b83bdb3abbf930413f69595f3de25"
+        "commit": "c0d8d774abe024c9f148e428fa8f96e238671597",
+        "sha256": "06563877b982c1242cf1f407e3c983b65d53cc91798eeaad443a3ac3c84505b8"
       }
     ],
     "documented": {
@@ -139,8 +139,8 @@
         "unknown": 0
       },
       "local": {
-        "available": 703,
-        "unavailable": 15,
+        "available": 705,
+        "unavailable": 13,
         "limited": 9,
         "no-effect": 34,
         "na": 0,
@@ -149,45 +149,45 @@
     },
     "hidden": {
       "unassessed": 0,
-      "unavailable": 49,
+      "unavailable": 47,
       "repeated": 0
     },
     "sharedDescriptions": []
   },
   "bigquery": {
     "repository": "bigquery-emulator-on-duckdb",
-    "revision": "a39c8a09c2d5f7d458ba4f10644677b564fc28f8",
+    "revision": "8db8bf6d627d025f4ea750be1139bcf87fabb24d",
     "reviewed": "2026-09-28",
     "documents": [
       {
         "path": "docs/comparison-features.csv",
-        "commit": "a39c8a09c2d5f7d458ba4f10644677b564fc28f8",
-        "sha256": "9b53686624bae93bb03a4267b7441b3e507e29046054a72221c030f955e67af1"
+        "commit": "b1ee4915b9d25650e2431e2403572720d31917bf",
+        "sha256": "1d18b25ea5770bd459ef2e8acf8d07c8174066e7d2dee408174adff7dc172503"
       },
       {
         "path": "docs/COMPARISON.md",
-        "commit": "a39c8a09c2d5f7d458ba4f10644677b564fc28f8",
-        "sha256": "9768a07600de9518d2c811287ec8da3f5791e64100fde40b0b14e098c19f988f"
+        "commit": "4160522ff93317e25a39803a26aa398cd6bc8c3a",
+        "sha256": "2a3e293e49a29a946c249f35cd7202a0bd29a1a0acf605a17fa2792a6f44c26c"
       }
     ],
     "documented": {
-      "rows": 1508,
+      "rows": 1497,
       "local": {
-        "available": 1197,
-        "limited": 200,
-        "unavailable": 59,
-        "unknown": 52
+        "available": 1218,
+        "limited": 222,
+        "unavailable": 57,
+        "unknown": 0
       },
       "other": {
         "available": 454,
         "limited": 9,
         "unavailable": 74,
-        "unknown": 971
+        "unknown": 960
       }
     },
     "hidden": {
-      "unassessed": 52,
-      "unavailable": 6,
+      "unassessed": 0,
+      "unavailable": 4,
       "repeated": 31
     },
     "sharedDescriptions": []

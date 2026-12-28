@@ -1,7 +1,7 @@
 {
   "gcs": {
-    "total": 227,
-    "exclusive": 127,
+    "total": 288,
+    "exclusive": 185,
     "hasCompetitor": true
   },
   "firestore": {
@@ -10,18 +10,18 @@
     "hasCompetitor": true
   },
   "bigtable": {
-    "total": 482,
-    "exclusive": 408,
+    "total": 483,
+    "exclusive": 409,
     "hasCompetitor": true
   },
   "spanner": {
-    "total": 712,
-    "exclusive": 177,
+    "total": 714,
+    "exclusive": 179,
     "hasCompetitor": true
   },
   "bigquery": {
-    "total": 1419,
-    "exclusive": 919,
+    "total": 1462,
+    "exclusive": 953,
     "hasCompetitor": true
   }
 }

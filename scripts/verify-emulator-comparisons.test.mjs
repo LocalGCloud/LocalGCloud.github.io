@@ -211,7 +211,7 @@ test('each published category has an editorial explanation', () => {
 test('BigQuery SELECT and ML provisional counts retain their raw assessment distinction', () => {
   const groups = groupComparisonRows(inventory('bigquery'));
   const select = groups.find(group => group.area === 'SQL / SELECT');
-  assert.deepEqual([select.supported, select.exclusive, select.unassessed], [132, 127, 126]);
+  assert.deepEqual([select.supported, select.exclusive, select.unassessed], [133, 128, 127]);
   const ml = groups.find(group => group.area === 'SQL / BigQuery ML');
   assert.deepEqual([ml.supported, ml.exclusive, ml.unassessed], [55, 55, 55]);
   assert.ok(ml.rows.every(row => row.other === 'unknown'));
