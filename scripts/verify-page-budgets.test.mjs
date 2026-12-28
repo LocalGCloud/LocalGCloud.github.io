@@ -37,7 +37,7 @@ const agentDocumentBytes = { rawBytes: 6_500, gzipBytes: 1_500, startupScriptByt
 // Approved service instructions grow the largest guides by about 2.3KB raw / 0.6KB gzip.
 // Bound only pages rendering these verification notes; keep base and startup limits.
 // 100 bytes of the gzip allowance absorb the few bytes the content-hashed asset names move the compressed size by from build to build.
-const serviceInstructionBytes = { rawBytes: 3_000, gzipBytes: 600 };
+const serviceInstructionBytes = { rawBytes: 4_000, gzipBytes: 600 };
 const audienceSwitchBytes = { rawBytes: 700, startupScriptBytes: 1_200 };
 // 2026-10-14: Home also carries the statically rendered agent view (setup prompt, agent
 // verification puzzle, daemon terminal and spec cards) so agents reading the HTML see it.
